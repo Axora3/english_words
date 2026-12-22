@@ -10,7 +10,7 @@ const NOT_SHIPPED=new Set(['server.mjs','build.mjs','sw.js','config.js']);
 export async function shellFiles(dir){
  const root=(await readdir(dir)).sort();
  const code=root.filter(f=>(f.endsWith('.js')||f.endsWith('.css'))&&!NOT_SHIPPED.has(f));
- const fonts=(await readdir(join(dir,'assets/fonts'))).filter(f=>f.endsWith('.ttf')).sort().map(f=>'assets/fonts/'+f);
+ const fonts=(await readdir(join(dir,'assets/fonts'))).filter(f=>/\.(woff2|ttf|txt)$/i.test(f)).sort().map(f=>'assets/fonts/'+f);
  const icons=(await readdir(join(dir,'icons'))).filter(f=>/\.(png|svg)$/.test(f)).sort().map(f=>'icons/'+f);
  return ['index.html','manifest.webmanifest','icon.svg',...code,...fonts,...icons];
 }

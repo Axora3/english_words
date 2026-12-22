@@ -1,4 +1,5 @@
 import {icon} from './icons.js';
+import {mascot} from './mascot.js';
 import {u} from './labels.js';
 import { lessons } from './grammar-data.js';
 import { levels, availableLessons, currentLesson, lessonUnlockDate } from './grammar.js';
@@ -18,12 +19,12 @@ export function grammarPage(state, { t, esc, dateLabel, level: chosen }) {
   const ramp = `<ol class="level-ramp">${levelStats.map(s => `<li class="${s.lv === (current?.level || 'A1') ? 'is-current' : ''}">${cefr(s.lv)}${progressBar(pct(s.done, s.total), {label: s.lv, size: 'thin', tone: s.done === s.total ? 'tone-mint' : ''})}<small class="num">${s.done}/${s.total}</small></li>`).join('')}</ol>`;
   const hero = !grammar ? `<section class="course-hero">
       <div class="course-copy"><p class="eyebrow">A1 → C1 · 100 ${L('lesson').toLowerCase()}</p><h2>${L('courseIntro')}</h2><p class="muted-copy">${t('grammarIntro')}</p><p class="key-hint">${icon('calendar-event')}${t('grammarCadence')}</p><div class="hero-actions">${button(t('grammarStart'), {action: 'grammar-start', size: 'lg', iconEnd: 'arrow-right'})}</div></div>
-      <div class="course-side">${iconTile('school', 'context', {size: 'lg'})}</div>${ramp}</section>`
+      <div class="course-side">${mascot('reading',{scene:true})}</div>${ramp}</section>`
     : `<section class="course-hero">
       <div class="course-copy"><p class="eyebrow">${icon('calendar-event')}${L('thisWeek')}</p>${current ? `<p class="course-level">${cefr(current.level)}<span>${t('grammarWeek')} <b class="num">${lessons.indexOf(current) + 1}</b></span>${grammar.completed[current.id] ? badge(t('done'), 'tone-mint') : ''}</p><h2>${esc(current.title[state.settings.language])}</h2>` : ''}
       <p class="muted-copy">${next ? `${t('grammarNext')}: <time>${fmt(next)}</time>` : t('grammarAllUnlocked')}</p>
       <div class="hero-actions">${current ? button(t(grammar.completed[current.id] ? 'grammarRead' : 'grammarOpen'), {action: `go:grammar/${current.id}`, size: 'lg', iconEnd: 'arrow-right'}) : ''}</div></div>
-      <div class="course-side">${progressRing(pct(completed, lessons.length), {size: 128, stroke: 10, label: `${t('grammarCompleted')}: ${completed}/${lessons.length}`, center: `<strong class="num">${completed}<span>/${lessons.length}</span></strong><small>${t('grammarCompleted')}</small>`})}<dl class="facts"><div><dt>${t('grammarAvailable')}</dt><dd class="num">${available}</dd></div></dl></div>${ramp}</section>`;
+      <div class="course-side">${mascot('reading',{scene:true})}${progressRing(pct(completed, lessons.length), {size: 128, stroke: 10, label: `${t('grammarCompleted')}: ${completed}/${lessons.length}`, center: `<strong class="num">${completed}<span>/${lessons.length}</span></strong><small>${t('grammarCompleted')}</small>`})}<dl class="facts"><div><dt>${t('grammarAvailable')}</dt><dd class="num">${available}</dd></div></dl></div>${ramp}</section>`;
   const group = lessons.filter(l => l.level === level);
   const tabs = `<div class="segmented level-tabs" role="group" aria-label="${esc(L('levels'))}">${levelStats.map(s => `<button type="button" data-action="grammar-level:${s.lv}" class="${s.lv === level ? 'active' : ''}" aria-pressed="${s.lv === level}"><span>${s.lv}</span><b class="num">${s.done}/${s.total}</b></button>`).join('')}</div>`;
   const rows = group.map(lesson => {
@@ -46,10 +47,12 @@ function lessonPage(lesson, index, state, { t, esc }) {
       <div class="quiz-options">${question.options.map((option, j) => quizOption({name: 'q' + i, value: j, key: 'ABC'[j], label: esc(option), lang: 'en', disabled: Boolean(attempt), checked: attempt?.answers[i] === j, state: attempt ? (j === question.correct ? (attempt.answers[i] === j ? 'correct' : 'missed') : attempt.answers[i] === j ? 'wrong' : '') : ''})).join('')}</div>
     </fieldset>`).join('');
   const passed = attempt && attempt.score === lesson.questions.length;
+  const completed = Object.keys(state.grammar.completed).length;
+  const completion = passed ? `<section class="panel milestone-callout">${mascot('complete',{scene:true})}<div><h2>${t('grammarPassed')}</h2><p>${completed} / ${lessons.length} ${t('grammarCompleted')}</p></div></section>` : '';
   return `<a class="back-link" href="#grammar">${icon('arrow-left')}<span>${t('grammarBack')}</span></a>
     <div class="lesson-page">
       <header class="page-header"><p class="eyebrow">${cefr(lesson.level)}<span>${t('grammarWeek')} <b class="num">${index + 1}</b></span>${done ? badge(t('done'), 'tone-mint') : ''}</p><h1>${esc(lesson.title[language])}</h1></header>
-      <div class="lesson-layout">
+      ${completion}<div class="lesson-layout">
         <article class="lesson-rule">
           <section><p class="meaning-label">${t('grammarExplanation')}</p><p class="rule-text">${esc(lesson.rule[language])}</p></section>
           <section><p class="meaning-label">${t('grammarPattern')}</p><p class="formula" lang="en">${esc(lesson.pattern)}</p></section>

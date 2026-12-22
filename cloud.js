@@ -30,8 +30,7 @@ export const auth={
  async session(){const c=await getClient();if(!c)return null;return check(await c.auth.getSession()).session;},
  async onChange(fn){const c=await getClient();if(!c)return ()=>{};const {data}=c.auth.onAuthStateChange((event,session)=>fn(event,session));return ()=>data.subscription.unsubscribe();},
  async signIn(email,password){return check(await (await need()).auth.signInWithPassword({email,password}));},
- async signUp(email,password){return check(await (await need()).auth.signUp({email,password,options:{emailRedirectTo:redirectTo('#account')}}));},
- async magicLink(email){return check(await (await need()).auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo('#account'),shouldCreateUser:true}}));},
+ async magicLink(email){return check(await (await need()).auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo('#account'),shouldCreateUser:false}}));},
  async resetPassword(email){return check(await (await need()).auth.resetPasswordForEmail(email,{redirectTo:redirectTo('#account')}));},
  async updatePassword(password){return check(await (await need()).auth.updateUser({password}));},
  async signOut(){const c=await getClient();if(c)check(await c.auth.signOut({scope:'local'}));},
@@ -40,12 +39,14 @@ export const auth={
 };
 
 export const data={
+ async leaderboard(period){return check(await (await need()).rpc('ew_leaderboard',{p_period:period}));},
+ async setLeaderboardProfile(enabled,name=null,avatar=null){return check(await (await need()).rpc('ew_set_leaderboard_profile',{p_enabled:enabled,p_name:name,p_avatar:avatar}));},
  async fetchState(){const r=check(await (await need()).from('ew_learning_states').select('state,revision,updated_at').maybeSingle());return r?{state:r.state,revision:Number(r.revision),updated_at:r.updated_at}:null;},
  async pushState(state,baseRevision,deviceId=null){const r=check(await (await need()).rpc('ew_push_learning_state',{p_state:state,p_base_revision:baseRevision,p_device_id:deviceId}));return {status:r.status,revision:r.revision===null?null:Number(r.revision),updated_at:r.updated_at};},
  async createBackup(state,reason='manual',label=null){const words=Object.keys(state?.learned||{}).length;check(await (await need()).from('ew_cloud_backups').insert({state,reason,label,words_learned:words}));},
  async listBackups(){return check(await (await need()).from('ew_cloud_backups').select('id,label,reason,words_learned,created_at').order('created_at',{ascending:false}).limit(30));},
  async getBackup(id){return check(await (await need()).from('ew_cloud_backups').select('state').eq('id',id).single()).state;},
  async deleteBackup(id){check(await (await need()).from('ew_cloud_backups').delete().eq('id',id));},
- async profile(){return check(await (await need()).from('ew_profiles').select('display_name,preferred_language,timezone').maybeSingle());},
+ async profile(){return check(await (await need()).from('ew_profiles').select('id,display_name,preferred_language,timezone').maybeSingle());},
  async saveProfile(fields){const c=await need(),{data:{user}}=await c.auth.getUser();check(await c.from('ew_profiles').upsert({id:user.id,...fields},{onConflict:'id'}));},
 };

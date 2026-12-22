@@ -11,7 +11,7 @@ let db;
 
 // Minimal stand-in for Supabase plus a pre-existing "other app" in the same project.
 const SUPABASE_STUB=`
- create role anon nologin; create role authenticated nologin;
+ create role anon nologin; create role authenticated nologin; create role service_role nologin;
  create schema auth; create table auth.users (id uuid primary key, email text);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
  grant usage on schema auth, public to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
@@ -37,7 +37,7 @@ test('the migration does not touch objects of another app in the same project',a
  const src=(await q(`select prosrc from pg_proc where proname='set_updated_at'`)).rows[0].prosrc;assert.match(src,/interval '1 second'/,'existing set_updated_at is unchanged');
  assert.equal((await q(`select count(*)::int n from pg_trigger where tgrelid='auth.users'::regclass and not tgisinternal`)).rows[0].n,0,'no trigger on auth.users');
  const created=(await q(`select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' order by 1`)).rows.map(r=>r.relname);
- assert.deepEqual(created,['admin_users','ew_cloud_backups','ew_learning_states','ew_profiles']);
+ assert.deepEqual(created,['admin_users','ew_cloud_backups','ew_leaderboard_events','ew_leaderboard_profiles','ew_learning_states','ew_profiles']);
 });
 test('profiles are created on first save and only their owner can change them',async()=>{
  await as(A,async()=>{await q(`insert into public.ew_profiles (id,display_name) values ($1,'Ana') on conflict (id) do update set display_name=excluded.display_name`,[A]);
@@ -82,11 +82,52 @@ test('cloud backups are private, immutable and capped at 30 per user',async()=>{
  });
  await as(B,async()=>{assert.equal((await q('select count(*)::int n from public.ew_cloud_backups')).rows[0].n,0);assert.equal((await q('delete from public.ew_cloud_backups')).affectedRows,0);});
 });
+test('leaderboard only exposes opted-in profiles with verified events',async()=>{
+ const board=()=>q("select public.ew_leaderboard('week') as board").then(r=>r.rows[0].board);
+ const set=(enabled,name=null,avatar=null)=>q('select public.ew_set_leaderboard_profile($1,$2,$3)',[enabled,name,avatar]);
+ const score=(id,event,kind='grammar')=>q('select public.ew_record_verified_event($1,$2,$3) as recorded',[id,event,kind]).then(r=>r.rows[0].recorded);
+ await as(null,async()=>assert.rejects(board(),/permission denied/));
+ await as(A,async()=>{
+  assert.deepEqual((await board()).rows,[]);
+  await assert.rejects(set(true,'learner@example.test','reading'),/invalid public profile/);
+  await set(true,'Learner A','reading');
+  await assert.rejects(score(A,'gram-a1'),/permission denied/);
+  await assert.rejects(q('select * from public.ew_leaderboard_events'),/permission denied/);
+  await assert.rejects(q('select * from public.ew_leaderboard_profiles'),/permission denied/);
+  assert.deepEqual((await board()).rows,[],'opting in is not itself a scoring event');
+ });
+ await db.exec('set role service_role');
+ try{
+  assert.equal(await score(A,'gram-a1'),true);
+  assert.equal(await score(A,'gram-a1','test'),false,'retries cannot change the assigned award');
+  assert.equal(await score(B,'gram-a2'),false,'B has not opted in');
+  await assert.rejects(score(A,'x','fake'),/invalid verified event/);
+ }finally{await db.exec('reset role');}
+ await as(B,async()=>{
+  const result=await board();
+  assert.equal(result.optedIn,false);
+  assert.deepEqual(result.rows,[{rank:1,name:'Learner A',avatar:'reading',xp:30,league:'bronze',self:false}]);
+  assert.doesNotMatch(JSON.stringify(result),/example\.test|11111111|22222222/);
+ });
+ await as(A,async()=>{
+  assert.equal((await board()).rows[0].self,true);
+  await assert.rejects(q("select public.ew_leaderboard('unsupported')"),/invalid ranking period/);
+  await set(false);
+  assert.deepEqual((await board()).rows,[]);
+  await set(true,'Learner A','reading');
+ });
+ await db.exec('set role service_role');
+ try{
+  for(let i=0;i<19;i++)assert.equal(await score(A,'grammar-'+i),true);
+  await assert.rejects(score(A,'rate-limited'),/verified event rate limit/);
+  assert.equal(await score(A,'gram-a1'),false,'duplicates are rejected before rate limiting');
+ }finally{await db.exec('reset role');}
+});
 test('account deletion removes English Words data; a login used by the other app is kept',async()=>{
  const n=async(t,col,id)=>(await q(`select count(*)::int n from public.${t} where ${col}=$1`,[id])).rows[0].n;
  const ra=await as(A,()=>q('select public.ew_delete_my_account() as r')).then(x=>x.rows[0].r);
  assert.equal(ra.login_deleted,false,'A is an admin of the other app');
- for(const [t,c] of [['ew_profiles','id'],['ew_learning_states','user_id'],['ew_cloud_backups','user_id']])assert.equal(await n(t,c,A),0,t);
+ for(const [t,c] of [['ew_profiles','id'],['ew_learning_states','user_id'],['ew_cloud_backups','user_id'],['ew_leaderboard_profiles','user_id'],['ew_leaderboard_events','user_id']])assert.equal(await n(t,c,A),0,t);
  assert.equal((await q('select count(*)::int n from auth.users where id=$1',[A])).rows[0].n,1,'A can still sign in to the other app');
  const rb=await as(B,()=>q('select public.ew_delete_my_account() as r')).then(x=>x.rows[0].r);
  assert.equal(rb.login_deleted,true);assert.equal((await q('select count(*)::int n from auth.users where id=$1',[B])).rows[0].n,0);
@@ -94,5 +135,5 @@ test('account deletion removes English Words data; a login used by the other app
 });
 test('every English Words table has RLS enabled',async()=>{
  const rows=(await q(`select relname, relrowsecurity from pg_class where relnamespace='public'::regnamespace and relkind='r' and relname like 'ew\\_%'`)).rows;
- assert.equal(rows.length,3);for(const r of rows)assert.equal(r.relrowsecurity,true,r.relname);
+ assert.equal(rows.length,5);for(const r of rows)assert.equal(r.relrowsecurity,true,r.relname);
 });

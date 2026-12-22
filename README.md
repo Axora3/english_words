@@ -1,15 +1,29 @@
 # English Words
 
-A bilingual (Mongolian/English) English-vocabulary and grammar learning app. It is an installable PWA that works offline. It is **local-first**: everything works as a guest with data in the browser. An optional Supabase account adds private cloud sync across devices and cloud backups. Mongolian is the default interface language; switch to English in Settings.
+A bilingual English vocabulary and grammar PWA. Learn offline as a guest in Mongolian or English. A configured Supabase account enables private sync, cloud backups and online competition after the migrations are applied.
+
+## English Words 3.0 · Локал хувилбар
+
+Суурь 93 тестээс өргөжүүлсэн 117 автомат тесттэй. Сурах ертөнц, хувийн төлөвлөгөө, өгүүллэг, ухаалаг давтлага, яриа, үгийн тоглоом, гэр, туулай, шагнал, тайланг цэснээс нээнэ. Тэмцээн цэснээс 1v1, найзууд, хувийн өрөө, хамтын сургалт, нутаг, лиг рүү орно. Хэрэв 5173 завгүй бол dev сервер дараагийн боломжтой портоо хэвлэнэ.
+
+Нийтийн сервертэй холбохын өмнө [миграцийн дараалал](docs/architecture/database.md), [баталгаажсан хүрээ](docs/implementation/feature-matrix.md), [тестийн тайлан](docs/implementation/test-report.md), [локал хадгалалт](docs/architecture/offline-and-sync.md) болон [AI тохиргоо](docs/architecture/ai-provider.md)-г үзнэ үү. Тэмдэглэл, туулайн эд зүйл болон өрөөний загвар нь төхөөрөмждөө хадгалагдана.
 
 ```sh
 npm ci          # @supabase/supabase-js (runtime, vendored into dist/) + PGlite (tests only)
 npm run dev     # http://localhost:5173 (127.0.0.1 only); serves config.js, sw.js and the client
-npm test        # 84 tests: learning logic, merge/sync, PWA, and migrations + RLS on real PostgreSQL
+npm test        # learning, playback, merge/sync, PWA and PostgreSQL migrations
 npm run build   # clean static build in dist/ (deployed by Vercel), plus the Scriptable widget
 ```
 
 Cloud sync is enabled by two **public** environment variables, `SUPABASE_URL` and `SUPABASE_ANON_KEY`, set in `.env.local` or in the Vercel settings (see `.env.example`). Without them the app runs in local-only mode. Setup, deployment and the production checklist are in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Туулайн дизайн ба ахиц
+
+Вэб интерфэйс Onest Variable-ийн локал WOFF2 хувилбараар ажиллана. Onest-д дутуу байгаа IPA тэмдэгтүүдийг Noto Sans-ийн жижиг WOFF2 хувилбараар нөхнө. Фонт, OFL лицензүүд PWA build-д багтана.
+
+Сурах, дасгал, тэмцээн, профайл руу утасны доод цэсээр орно. Гэрэлтэй болон бараан горим, туулайн дүр ба ороолт, төхөөрөмжийн англи дуу хоолой, хөдөлгөөн багасгах сонголтуудтай. Дуу тоглох товч нь хөтчийн төхөөрөмж дээр байгаа англи дуу хоолойг ашиглана. Микрофон зөвхөн хэрэглэгч эхлүүлэх үед хөтчийн зөвшөөрөл хүснэ.
+
+Суралцах XP, түвшин болон нийтийн чансаанд оноо оруулах өөр өөр дүрмийг [XP, шагнал ба чансаа](docs/gamification.md)-д тайлбарласан. Нийтийн чансаа зөвшөөрөл өгсөн профайл болон серверээр баталгаажсан үйлдлүүдийг ашиглана.
 
 ## Features
 
@@ -61,7 +75,7 @@ Speech recognition compares the recognised word with the target; it **does not s
 ## Guest mode, cloud account and sync
 
 - **Guest (default):** progress lives only in this browser on this device. Nothing is sent anywhere. Move it with a JSON backup.
-- **Account (optional):** Settings → **Account & sync**. Supports email + password sign-up with email confirmation, sign-in, email sign-in links, password reset, password change, sign-out and account deletion. Sessions persist and refresh automatically.
+- **Account (optional):** Settings → **Account & sync**. Supports sign-in for existing accounts, email sign-in links, password reset, password change, sign-out and account deletion. Sessions persist and refresh automatically.
 - **What syncs:** the same document as the JSON backup (all progress, settings, collections, custom words). It is stored in `ew_learning_states`, one row per user, readable only by that user (Row Level Security on `auth.uid()`). The vocabulary and the 100 grammar lessons are app content and stay in the bundle.
 - **First sign-in on a device:** nothing is uploaded or replaced automatically when both the device and the account hold progress. You see both side by side and choose **Merge both**, **Use cloud progress** or **Use this device's progress**. Merge is recommended. Before anything changes, a copy of the device's progress is kept (downloadable until you discard it). Replacing the cloud copy saves it as a cloud backup first. The result is verified by reading it back.
 - **Ongoing sync:**

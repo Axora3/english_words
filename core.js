@@ -1,4 +1,4 @@
-export const defaults={language:'mn',theme:'dark',dailyTarget:5,startTime:'09:00',interval:10,reviewTime:'14:00',testTime:'20:00',notifications:false,newNotifications:true,reviewNotifications:true,testNotifications:true,sound:false,vibration:false,autoSpeak:false,compact:false};
+export const defaults={language:'mn',theme:'light',dailyTarget:5,startTime:'09:00',interval:10,reviewTime:'14:00',testTime:'20:00',notifications:false,newNotifications:true,reviewNotifications:true,testNotifications:true,sound:false,vibration:false,autoSpeak:false,compact:false};
 export const emptyState=()=>({version:1,settings:{...defaults},learned:{},favorites:[],difficult:[],days:{},reviews:[],tests:[],notified:[],activeTest:null,grammar:null});
 export const dayKey=(date=new Date())=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 export function atTime(date,time){const d=new Date(date);const [h,m]=time.split(':').map(Number);d.setHours(h,m,0,0);return d.getTime();}

@@ -5,6 +5,7 @@ import {u} from './labels.js';
 import {auth,data,cloudConfig} from './cloud.js';
 import {validBackup} from './backup.js';
 import {button,pageHeader,sectionHeader,notice,badge,iconTile,segmented,esc} from './ui.js';
+import {mascot} from './mascot.js';
 
 export const syncIcon={'signed-out':'cloud','idle':'cloud','synced':'cloud-check','syncing':'cloud-upload','pending':'cloud-upload','offline':'cloud-off','error':'cloud-off','needs-choice':'cloud'};
 export const syncLabel={'signed-out':'localOnlyState','idle':'synced','synced':'synced','syncing':'syncing','pending':'pending','offline':'offlineSync','error':'syncError','needs-choice':'needsChoice'};
@@ -25,17 +26,17 @@ export class AccountUI{
   if(this.configured===null)return head+`<div class="skeleton-group" aria-busy="true"><span class="skeleton"></span><span class="skeleton"></span></div>`;
   if(!this.configured)return head+notice(`<strong>${L('cloudOff')}</strong> ${L('cloudOffHelp')}`,{ic:'cloud-off'})+this.compare();
   if(this.recovery)return head+msg+this.passwordForm(true);
-  if(!user)return head+msg+this.compare()+this.authForm();
+  if(!user)return head+msg+`<div class="account-entry">${this.authForm()}${this.compare()}</div>`;
   if(this.backups===null){this.backups=undefined;this.loadCloud();}
   return head+msg+this.status(sync)+(sync.plan?this.firstSync(sync):'')+(sync.presync?this.presync(sync):'')+this.backupsView()+this.profileView()+this.passwordForm(false)+this.signOutView(sync)+this.deleteView();
  }
  compare(){const L=k=>this.L(k);return `<section class="compare-grid"><div class="panel">${iconTile('device-mobile','listening')}<h2>${L('deviceData')}</h2><p class="muted-copy">${L('cloudOffHelp')}</p></div><div class="panel">${iconTile('cloud','quiz')}<h2>${L('cloudData')}</h2><p class="muted-copy">${L('cloudBenefits')}</p></div></section>`;}
- authForm(){const L=k=>this.L(k),m=this.mode,pw=m==='signIn'||m==='signUp';
-  const tabs=segmented([['signIn','login'],['signUp','user-circle'],['magicLink','mail'],['forgot','key']].map(([k,ic])=>({label:L(k),ic,action:'a-mode:'+k,active:m===k})),{label:L('account')});
-  return `<section class="panel auth-panel">${tabs}<form id="a-auth-form" class="auth-form" novalidate>
+ authForm(){const L=k=>this.L(k),m=this.mode,pw=m==='signIn';
+  const tabs=segmented([['signIn','login'],['magicLink','mail'],['forgot','key']].map(([k,ic])=>({label:L(k),ic,action:'a-mode:'+k,active:m===k})),{label:L('account')});
+  return `<section class="panel auth-panel"><div class="auth-heading"><h2>${L(m)}</h2>${mascot('happy')}</div>${tabs}<form id="a-auth-form" class="auth-form" novalidate>
    <label class="field"><span class="field-label">${L('email')}</span><input class="input" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" value="${esc(this.draftEmail||'')}"></label>
-   ${pw?`<label class="field"><span class="field-label">${L('password')}</span><input class="input" type="password" name="password" autocomplete="${m==='signUp'?'new-password':'current-password'}" required minlength="8" maxlength="72">${m==='signUp'?`<small class="key-hint">${L('passwordHint')}</small>`:''}</label>`:''}
-   ${button(L(m==='forgot'?'sendReset':m==='magicLink'?'sendLink':m),{full:true,size:'lg',ic:m==='signUp'?'user-circle':m==='signIn'?'login':'mail',attrs:this.btnBusy('auth')})}
+   ${pw?`<label class="field"><span class="field-label">${L('password')}</span><input class="input" type="password" name="password" autocomplete="current-password" required minlength="8" maxlength="72"></label>`:''}
+   ${button(L(m==='forgot'?'sendReset':m==='magicLink'?'sendLink':m),{full:true,size:'lg',ic:m==='signIn'?'login':'mail',attrs:this.btnBusy('auth')})}
    ${!navigator.onLine?`<p class="key-hint">${icon('wifi-off')}${L('needsInternet')}</p>`:''}</form></section>`;}
  status(sync){const L=k=>this.L(k),s=sync.status;
   return `<section class="panel sync-panel"><div class="sync-head">${iconTile(syncIcon[s]||'cloud',s==='error'?'speaking':s==='offline'?'writing':'spelling')}<div><p class="eyebrow">${L('signedInAs')}</p><h2>${esc(sync.user.email)}</h2></div>${badge(L(syncLabel[s]||'synced'),tone[s])}</div>
@@ -70,10 +71,9 @@ export class AccountUI{
  async submit(form){if(!form.id.startsWith('a-'))return false;const L=k=>this.L(k),f=new FormData(form);
   if(form.id==='a-auth-form'){const email=String(f.get('email')||'').trim(),password=String(f.get('password')||'');
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){this.say(L('emailInvalid'),'tone-danger');return true;}
-   if((this.mode==='signIn'||this.mode==='signUp')&&password.length<8){this.say(L('passwordHint'),'tone-danger');return true;}
+   if(this.mode==='signIn'&&password.length<8){this.say(L('passwordHint'),'tone-danger');return true;}
    await this.run('auth',async()=>{
     if(this.mode==='signIn'){await auth.signIn(email,password);}
-    else if(this.mode==='signUp'){const r=await auth.signUp(email,password);this.message={text:r.session?L('synced'):L('confirmEmail'),tone:''};if(!r.session)this.mode='signIn';}
     else if(this.mode==='magicLink'){await auth.magicLink(email);this.message={text:L('checkEmail'),tone:''};}
     else{await auth.resetPassword(email);this.message={text:L('checkEmail'),tone:''};}});}
   else if(form.id==='a-password-form'){const p=String(f.get('password')||'');if(p.length<8){this.say(L('passwordHint'),'tone-danger');return true;}await this.run('password',async()=>{await auth.updatePassword(p);this.recovery=false;this.ctx.toast(L('passwordUpdated'));});}

@@ -1,5 +1,13 @@
 # Deployment — Supabase + Vercel + PWA
 
+## English Words 3.0 rollout gate
+
+The new arena, community and private-room migrations have been exercised locally. See [database sequence](docs/architecture/database.md) and [release checks](docs/implementation/blockers.md). Apply them on an isolated staging copy first. The existing production notes below record the older schema. Production migration, deployment and external AI activation require separate authorization.
+
+Cloud sign-in uses existing accounts. The Supabase project is shared, so its public sign-up configuration must be coordinated with the other apps that use it. For paid Axora courses, provision accounts through the approved checkout flow and check entitlements on the server before returning protected content. This repository serves its existing English course locally and has no Axora entitlement endpoint.
+
+Чансааны `20261209000100_english_words_leaderboard.sql` migration-ийг PGlite дээр шалгасан. Production-д ажиллуулахдаа тусдаа зөвшөөрөл авна. Оноо үүсгэх trusted backend-ийн гэрээ, серверийн түлхүүрийн хязгаарлалт болон хувийн өгөгдлийн дүрмийг [XP, шагнал ба чансаа](docs/gamification.md)-аас үзнэ.
+
 This is the exact path from this repository to a production URL. The steps marked **(you)** need your accounts. Nothing here has been deployed yet, and no credentials exist in the repo.
 
 ## Current production setup
@@ -78,11 +86,11 @@ Then open a pull request into `main` on GitHub. `main` currently only has the pr
 | Item | How to verify | Status |
 | --- | --- | --- |
 | Production build passes | `npm run build` (CI on Vercel) | ✅ locally |
-| Unit / integration tests | `npm test`: 84 tests, including migrations and RLS on real PostgreSQL (PGlite) | ✅ locally |
+| Unit / integration tests | `npm test` includes the migrations, score permissions and RLS on embedded PostgreSQL (PGlite) | ✅ locally |
 | Env vars configured | Vercel → Settings → Environment Variables | ⏳ you |
 | Migration applied | Supabase → Table Editor shows 3 tables, all marked "RLS enabled" | ⏳ you |
 | RLS verified on the real project | Sign in as two different test users; each sees only their own row | ⏳ after setup |
-| Auth flows | Sign up + confirm, sign in, magic link, reset password, sign out | ⏳ after setup |
+| Auth flows | Sign in as an existing account, magic link, reset password, sign out | ⏳ after setup |
 | Sync | Two browsers on one account: edit offline in both, reconnect, both changes present | ⏳ after setup |
 | Manifest / icons | Chrome DevTools → Application → Manifest shows no errors and installability passes | ⏳ on HTTPS URL |
 | Service worker | DevTools → Application → Service Workers: active, cache `english-words-shell-<hash>` | ✅ locally |

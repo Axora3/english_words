@@ -6,6 +6,7 @@ export function validAdvanced(a){
  if(a===undefined)return true;if(!a||a.version!==1)return false;
  if(!Array.isArray(a.customWords)||a.customWords.length>5000||!a.customWords.every(validWord)||new Set(a.customWords.map(w=>w.id)).size!==a.customWords.length||new Set([...baseWords,...a.customWords].map(w=>normalizeWord(w.word))).size!==baseWords.length+a.customWords.length)return false;
  const known=new Set([...baseWords,...a.customWords].map(w=>w.id)),finite=n=>Number.isFinite(n)&&n>=0,short=x=>typeof x==='string'&&x.length<=2000,record=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ if(a.stories!==undefined&&(!record(a.stories)||!Object.entries(a.stories).every(([key,at])=>/^[0-8]$/.test(key)&&finite(at)&&at<=8640000000000000)))return false;
  if(!Array.isArray(a.collections)||a.collections.length>500||!a.collections.every(c=>c&&/^collection-[\w-]+$/.test(c.id)&&short(c.name)&&c.name.trim()&&c.name.length<=80&&short(c.description)&&['book','briefcase','code','graduation','chat','star'].includes(c.icon)&&Array.isArray(c.wordIds)&&new Set(c.wordIds).size===c.wordIds.length&&c.wordIds.every(id=>known.has(id))))return false;
  if(new Set(a.collections.map(c=>c.id)).size!==a.collections.length)return false;
  for(const key of ['practice','writing','speaking','time','mistakes','searchHistory','recentWords'])if(!Array.isArray(a[key]))return false;

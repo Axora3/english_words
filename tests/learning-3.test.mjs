@@ -1,0 +1,116 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {baseWords} from '../words.js';
+import {emptyState, reviewWord} from '../core.js';
+import {migrateAdvanced} from '../advanced-state.js';
+import {privateLearningStore,dailyChoice,smartQueue,gameQuestion,dailyPlan,assessment,placementResult} from '../learning-3.js';
+import {stories,dialogues} from '../learning-3-content.js';
+import {createLearning3} from '../learning-3-ui.js';
+
+test('visual games offer distinct illustrated choices including the expected word',()=>{
+ for(const mode of ['audio-art','word-art','sentence-art']){
+  const q=gameQuestion([...baseWords,{id:'custom-x',word:'unknown'}],mode);
+  assert.equal(q.pictures.length,4);
+  assert.equal(new Set(q.options).size,4);
+  assert.ok(q.options.includes(q.expected));
+  assert.ok(q.pictures.every(w=>w.id!=='custom-x'));
+ }
+});
+
+test('local learning records are isolated by account and failures preserve the last saved copy',()=>{
+ const map=new Map();
+ const storage={getItem:key=>map.get(key),setItem:(key,value)=>map.set(key,value)};
+ const store=privateLearningStore(storage,'a');
+ assert.ok(store.save(data=>data.notes.one={text:'<script>'}));
+ assert.deepEqual(privateLearningStore(storage,'b').read().notes,{});
+ assert.equal(privateLearningStore(storage,'a').read().notes.one.text,'<script>');
+ storage.setItem=()=>{throw Error('quota');};
+ assert.equal(store.save(data=>delete data.notes.one),false);
+ assert.equal(store.read().notes.one.text,'<script>');
+});
+
+test('smart queue uses real missed words and preserves the schedule until review',()=>{
+ const state=emptyState();
+ migrateAdvanced(state);
+ state.learned['1']={stage:1,dueAt:1,learnedAt:0};
+ state.learned['2']={stage:1,dueAt:2000000,learnedAt:0};
+ const prior=structuredClone(state);
+ const queue=smartQueue(state,baseWords,100);
+ assert.deepEqual(queue.map(item=>item.word.id),['1']);
+ assert.deepEqual(state,prior);
+ reviewWord(state,'1',false,100);
+ assert.ok(smartQueue(state,baseWords,101)[0].reasons.includes('recent'));
+ assert.ok(dailyPlan(state,baseWords,10).reduce((n,t)=>n+t.duration,0)<=10);
+});
+
+test('assessment, stories, and dialogues have usable answer keys',()=>{
+ assert.equal(placementResult(assessment.map(q=>q.answer)).correct,assessment.length);
+ assert.equal(placementResult([]).total,0);
+ assert.equal(stories.length,9);
+ for(const story of stories)assert.notEqual(story.answer,story.other);
+ assert.equal(dialogues.length,12);
+ assert.ok(dialogues.every(item=>item.length===7));
+ assert.equal(typeof createLearning3,'function');
+});
+
+test('daily choice is stable and vocabulary game options are unique and grounded',()=>{
+ const date=new Date(2026,11,9);
+ assert.equal(dailyChoice(baseWords,date),dailyChoice(baseWords,new Date(2026,11,9,23)));
+ for(const mode of ['match','picture']){
+  const seen=[];
+  for(let i=0;i<5;i++){
+   const q=gameQuestion(baseWords,mode,seen);
+   assert.ok(!seen.includes(q.word.id));
+   seen.push(q.word.id);
+   assert.equal(q.expected,mode==='match'?q.word.translation:q.word.word);
+   assert.ok(q.options.includes(q.expected));
+   assert.equal(q.options.length,new Set(q.options).size);
+  }
+ }
+});
+
+import {createLearningAssistant} from '../tools/learning-3-ai.mjs';
+
+test('optional assistant requires consent and a server quota before sending a minimal message',async()=>{
+ let calls=0;
+ const config={
+  provider:'test',endpoint:'https://example.invalid/v1/chat/completions',model:'test',credential:'server-only',
+  reserve:async(account,limits)=>account==='allowed'&&limits.perDay===30,
+  request:async(url,options)=>{
+   calls++;
+   assert.equal(options.redirect,'error');
+   assert.equal(options.headers.Authorization,'Bearer server-only');
+   assert.ok(!options.body.includes('private note'));
+   return Response.json({choices:[{message:{content:'Good morning.'}}]});
+  }
+ };
+ const suggest=createLearningAssistant(config);
+ const input={task:'conversation',level:'A2',language:'mn',text:'Hello',consent:true,journal:'private note'};
+ await assert.rejects(suggest('allowed',{...input,consent:false}),/consent/);
+ await assert.rejects(suggest('blocked',input),/usage-limit/);
+ await assert.rejects(suggest('allowed',{...input,text:'x'.repeat(3001)}),/invalid-input/);
+ assert.equal(calls,0);
+ assert.equal((await suggest('allowed',input)).suggestion,'Good morning.');
+ assert.equal(calls,1);
+ const broken=createLearningAssistant({...config,request:async()=>{throw Error('credential');}});
+ await assert.rejects(broken('allowed',input),/^Error: assistant-unavailable$/);
+});
+
+import {createDevAssistant} from '../tools/learning-3-endpoint.mjs';
+import {Readable} from 'node:stream';
+
+test('development assistant checks origin and provider without exposing credentials',async()=>{
+ const endpoint=createDevAssistant({EW_AI_ENABLED:'1',EW_AI_PROVIDER:'Demo',EW_AI_ENDPOINT:'https://example.invalid/api',EW_AI_MODEL:'model',EW_AI_KEY:'secret'},5173);
+ async function status(origin,body,handler=endpoint){
+  const req=Readable.from([Buffer.from(JSON.stringify(body))]);
+  req.method='POST';
+  req.headers={origin,host:'localhost:5173','content-type':'application/json','x-ew-assistant':'1'};
+  return handler(req,{writeHead:code=>({end:payload=>[code,JSON.parse(payload)]})});
+ }
+ const local='http://localhost:5173';
+ assert.deepEqual(await status(local,{task:'status'}),[200,{provider:'Demo'}]);
+ assert.deepEqual(await status('https://example.invalid',{task:'status'}),[403,{}]);
+ assert.deepEqual(await status(local,{task:'status'},createDevAssistant({},5173)),[404,{}]);
+ assert.deepEqual(await status(local,{task:'conversation',provider:'Demo',consent:false}),[400,{}]);
+ assert.deepEqual(await status(local,{task:'conversation',provider:'Another'}),[409,{}]);
+});

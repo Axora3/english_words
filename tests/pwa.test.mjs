@@ -42,6 +42,18 @@ test('the precache list is generated from real files and covers every shipped mo
  const modules=(await readdir(root)).filter(f=>f.endsWith('.js')&&f!=='sw.js');assert.deepEqual(modules.filter(f=>!files.includes(f)),[]);
  assert.notEqual(await contentVersion(rootPath,files),await contentVersion(rootPath,files,'changed'),'cache version changes with content');
 });
+test('locally hosted Onest Variable and the narrow IPA fallback are in the offline shell',async()=>{
+ const files=await shellFiles(rootPath);
+ const expected=['onest-latin','onest-latin-ext','onest-cyrillic','onest-cyrillic-ext','noto-sans-ipa'];
+ for(const name of expected){
+  const path=`assets/fonts/${name}.woff2`;
+  assert.ok(files.includes(path),path);
+  assert.equal((await readFile(new URL(path,root))).toString('ascii',0,4),'wOF2');
+ }
+ const fonts=await readFile(new URL('fonts.css',root),'utf8');
+ assert.doesNotMatch(fonts,/https?:\/\//);
+ assert.match(fonts,/font-weight: 400 700/);
+});
 test('manifest is installable: standalone, scoped, with 192/512 and maskable PNG icons that exist',async()=>{
  const m=JSON.parse(await readFile(new URL('manifest.webmanifest',root),'utf8'));
  assert.equal(m.name,'English Words');assert.equal(m.short_name,'English Words');assert.equal(m.display,'standalone');assert.ok(m.start_url&&m.scope&&m.theme_color&&m.background_color&&m.description);
