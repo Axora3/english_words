@@ -169,7 +169,7 @@ export function createRabbitUI({lang,state,render,scope=()=>null}){
   if(!rabbitRoutes.includes(route)){
    try{home=readHome(localStorage.getItem(key()));}catch{home=null;}
    if(home){
-    const stages='.hero-side,.practice-companion,.course-side,.listen-art,.voice-head,.writing-prompt';
+    const stages='.hero-side,.practice-companion,.course-side,.listen-art,.voice-head,.writing-prompt,.study-art';
     for(const stage of document.querySelectorAll(stages)){
      const svg=stage.querySelector(':scope > .mascot');
      if(!svg)continue;
@@ -179,7 +179,7 @@ export function createRabbitUI({lang,state,render,scope=()=>null}){
      button.setAttribute('aria-label',l('Туулайтай мэндлэх','Greet your rabbit'));
      button.dataset.rw='greet';
      button.dataset.rwLive=svg.dataset.mood;
-     button.innerHTML=dressed(svg.dataset.mood,home.wear,true);
+     button.innerHTML=dressed(pose==='idle'||pose===home.pose?svg.dataset.mood:pose,home.wear,true);
      svg.replaceWith(button);
     }
    }

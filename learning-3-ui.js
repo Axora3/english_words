@@ -23,12 +23,12 @@ const audio=(text,label)=>button(label,{type:'button',kind:'secondary',ic:'volum
 const section=(...parts)=>`<section class="study-paper">${parts.join('')}</section>`;
 const row=(...parts)=>`<div class="study-actions">${parts.join('')}</div>`;
 
-export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'guest',speak,stopSpeaking,persist,render}) {
+export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'guest',speak,stopSpeaking,persist,render,react=()=>{}}) {
  const L=(mn,en)=>getLanguage()==='mn'?mn:en;
  const title=id=>L(...pages[id]);
  const save=change=>{
   const ok=store.save(change);
-  if(!ok) window.alert(L('Хадгалж чадсангүй. Төхөөрөмжийн санах ойг шалгана уу.','Could not save. Check local storage.'));
+  if(!ok) window.alert(L('Хадгалж чадсангүй. Бичвэрээ хуулж аваад бусад цонх болон санах ойг шалгана уу.','Could not save. Copy your work and check other tabs and local storage.'));
   return ok;
  };
  const check=()=>button(L('Шалгах','Check'),{type:'submit'});
@@ -37,6 +37,7 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
  const speech=createSpeechPractice({onChange:result=>{
   if(page!=='dialogue')return;
   session.voice=result;
+  react(result.status==='listening'?'MIC_STARTED':'MIC_STOPPED');
   if(result.status==='result') evaluateReply(result.transcript);
   render();
  }});
@@ -100,6 +101,8 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
  }
  function placement(){
   const result=store.read().placement;
+  session.answers??=store.read().answers||[];
+  if(session.answers.length)session.started=true;
   if(result&&!session.started){
    return section(`<h2>${L('Түвшний баримжаа','Estimated level')} · ${esc(result.level)}</h2><p>${esc(result.correct)} / ${esc(result.total)}</p>`,
     Object.entries(result.scores).map(([area,score])=>`<p>${esc(area)} · ${esc(score.correct)} / ${esc(score.total)} ${score.correct===score.total?'✓':L('Давтах','Review')}</p>`).join(''),
@@ -108,7 +111,7 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
   const i=session.answers?.length||0;
   const q=assessment[i];
   return section(`<p>${i+1} / ${assessment.length} · ${q.area}</p><h2>${q.question}</h2>`,q.audio?audio(q.audio,L('Сонсох','Listen')):'',
-   `<form data-study-form="placement">${q.options?q.options.map(option=>`<label class="study-option"><input type="radio" name="answer" required value="${esc(option)}"> ${esc(option)}</label>`).join(''):input('answer',L('Хариулт','Answer'))}${button(L('Дараах','Next'))}</form>`,
+   `<form data-study-form="placement">${q.options?q.options.map(option=>`<label class="study-option"><input type="radio" name="answer" ${q.audio&&!session.heard?'disabled':''} required value="${esc(option)}"> ${esc(option)}</label>`).join(''):input('answer',L('Хариулт','Answer'))}${button(L('Дараах','Next'),{disabled:Boolean(q.audio&&!session.heard)})}</form>`,
    q.audio?action('skip',L('Дуу тоглохгүй бол алгасах','Skip if audio unavailable'),'ghost'):'');
  }
  function smart(){
@@ -137,6 +140,7 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
   const valid=lines.slice(2+step*3,4+step*3).some(reply=>normalAnswer(reply)===normalAnswer(value));
   session.reply=value;
   session.valid=valid;
+  react(valid?'ANSWER_CORRECT':'ANSWER_INCORRECT');
  }
  function dialogue(){
   const lines=dialogues[session.topic];
@@ -156,7 +160,8 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
  function editor(){
   const journal=page==='journal';
   const entries=store.read()[journal?'journal':'notes'];
-  const key=session.edit??(journal?dayKey():'');
+  if(journal)session.edit??=dayKey();
+  const key=session.edit??'';
   const entry=entries[key]||{};
   const draft=session.draft??(journal?store.read().drafts?.[key]:null)??entry.text??'';
   return section(`<p>${L('Энэ төхөөрөмж дээр хадгална.','Saved on this device.')}</p>`,
@@ -235,7 +240,7 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
  const views={plan,placement,smart,stories:reading,journal:editor,notebook:editor,dialogue,games,focus,wotd};
  function view(id){
   const next=Object.hasOwn(views,id)?id:'hub';
-  if(scope!==getScope()||!store){
+  if(scope!==getScope()||!store||page!==next){
    leave();
    scope=getScope();
    let storage;
@@ -244,17 +249,20 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
   }
   if(page!==next){leave();page=next;}
   const heading=L('Сурах орчин','Study space');
-  const content=page==='hub'?hub():views[page]();
+  const content=store.damaged?section(L('Хадгалсан мэдээллийг уншиж чадсангүй. Өгөгдлийг өөрчлөөгүй.','Unable to read local learning data. Stored records were left unchanged.')):page==='hub'?hub():views[page]();
   return `<div class="study-space">${pageHeader({title:page==='hub'?heading:title(page),back:page==='hub'?null:{href:root,label:heading}})}${content}${['dialogue','journal'].includes(page)?assistant():''}</div>`;
  }
  function answer(value){
-  session.answers??=[];
-  session.answers.push(value);
-  if(session.answers.length===assessment.length){
-   const result=placementResult(session.answers);
-   save(data=>data.placement=result);
-   session={};
-  }
+  const q=assessment[session.answers.length];
+  if(!q||(value===null?!q.audio:(!value?.trim()||(q.audio&&!session.heard))))return;
+  const answers=[...session.answers,value];
+  const done=answers.length===assessment.length;
+  if(!save(data=>{
+   if(JSON.stringify(data.answers||[])!==JSON.stringify(session.answers))return false;
+   if(done){data.placement=placementResult(answers);delete data.answers;}
+   else data.answers=answers;
+  }))return;
+  session=done?{}:{started:true,answers};
  }
  document.addEventListener('submit',event=>{
   const form=event.target;
@@ -278,6 +286,8 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
     if(!save(data=>{
      const items=journal?data.journal:data.notes;
      const previous=items[key];
+     if(JSON.stringify(previous)!==JSON.stringify(store.read()[journal?'journal':'notes'][key]))return false;
+     if(journal&&data.drafts?.[key]!==store.read().drafts?.[key])return false;
      const history=previous?.history||[];
      if(previous&&previous.text!==fields.text)history.push(previous.text);
      items[key]={...fields,history,at:Date.now()};
@@ -295,7 +305,10 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
    session.draft=field.value;
    if(page==='journal'){
     const key=session.edit??dayKey();
-    const ok=store.save(data=>{data.drafts??={};data.drafts[key]=field.value;});
+    const ok=store.save(data=>{
+     if(data.drafts?.[key]!==store.read().drafts?.[key]||JSON.stringify(data.journal[key])!==JSON.stringify(store.read().journal[key]))return false;
+     data.drafts??={};data.drafts[key]=field.value;
+    });
     field.form.querySelector('[data-draft]').textContent=ok?L('Ноорог хадгалагдлаа','Draft saved'):L('Ноорог хадгалагдсангүй','Draft could not be saved');
    }
    field.form.querySelector('output').value=field.value.match(/\S+/g)?.length||0;
@@ -319,7 +332,14 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
   const [name,value]=element.dataset.study.split(':');
   switch(name){
    case 'assistant':session.assistant=true;requestSuggestion({task:'status'});return;
-   case 'play':speech.stop(true);speak(element.dataset.text,Number(document.querySelector('[data-speed]')?.value||.85));return;
+   case 'play':{
+    speech.stop(true);
+    const active=session;
+    speak(element.dataset.text,Number(document.querySelector('[data-speed]')?.value||.85),()=>{
+     if(page==='placement'&&session===active&&!session.heard){session.heard=true;render();}
+    });
+    return;
+   }
    case 'stop':stopSpeaking();return;
    case 'reset':speech.stop(true);stopSpeaking();session={};break;
    case 'restart':session={started:true};break;
@@ -332,6 +352,7 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
     const completed=getState().advanced.stories??={};
     const first=correct&&!Object.hasOwn(completed,session.story);
     if(first){completed[session.story]=Date.now();persist();}
+    react(correct?'LESSON_COMPLETED':'ANSWER_INCORRECT');
     session.feedback=correct?L('✓ Уншиж дууслаа','✓ Story complete')+(first?' · +20 XP':''):L('Дахин оролдоорой','Try again');
     break;
    }
@@ -343,6 +364,9 @@ export function createLearning3({getLanguage,getWords,getState,getScope=()=> 'gu
     if(!confirm(L('Энэ тэмдэглэлийг устгах уу?','Delete this entry?')))return;
     if(save(data=>{
      const key=session.edit??dayKey();
+     const collection=page==='journal'?'journal':'notes';
+     if(JSON.stringify(data[collection][key])!==JSON.stringify(store.read()[collection][key]))return false;
+     if(page==='journal'&&data.drafts?.[key]!==store.read().drafts?.[key])return false;
      delete data[page==='journal'?'journal':'notes'][key];
      if(page==='journal'&&data.drafts)delete data.drafts[key];
     }))session={};

@@ -33,15 +33,16 @@ export function weekSummary(state, now, zone, stories={}) {
   const inside=at=>at<=now && date(at).monday===start;
   const reviews=state.reviews.filter(r=>inside(r.at));
   const practice=state.advanced.practice.filter(x=>inside(x.at));
-  const attempts=[...reviews,...practice,...state.tests.filter(x=>inside(x.finishedAt)).flatMap(x=>x.answers)];
+  const tests=state.tests.filter(x=>inside(x.finishedAt)).flatMap(x=>x.answers.map((answer,i)=>({...answer,wordId:x.questions?.[i]?.id})));
+  const attempts=[...reviews,...practice,...tests];
   return {
    learned:earned.filter(x=>inside(x.learnedAt)).length,
    reviewed:reviews.length,
    grammar:Object.values(state.grammar?.completed||{}).filter(x=>inside(x.at)).length,
-   listening:practice.filter(x=>x.mode.startsWith('listening')).length,
+   listening:practice.filter(x=>x.mode.startsWith('listening')||x.mode==='game-audio-art').length,
    speaking:state.advanced.speaking.filter(x=>inside(x.at)).length,
    stories:Object.values(stories).filter(at=>Number.isFinite(at)&&inside(at)).length,
-   weak:new Set([...reviews.filter(x=>!x.correct).map(x=>x.id),...practice.filter(x=>!x.correct).map(x=>x.wordId)]).size,
+   weak:new Set([...reviews.filter(x=>!x.correct).map(x=>x.id),...[...practice,...tests].filter(x=>!x.correct).map(x=>x.wordId)].filter(Boolean)).size,
    minutes:Math.round(state.advanced.time.filter(x=>inside(x.at)).reduce((n,x)=>n+x.seconds,0)/60),
    accuracy:attempts.length?Math.round(attempts.filter(a=>a.correct).length*100/attempts.length)+'%':'—'
   };
@@ -50,8 +51,8 @@ export function weekSummary(state, now, zone, stories={}) {
  return {week:new Date(monday).toISOString().slice(0,10),current:summarize(monday),previous:summarize(monday-7*day),season,index,days:activeDays.size};
 }
 
-export function milestones(state) {
- const dates=Object.values(state.learned).map(x=>x.learnedAt).filter(Number.isFinite).sort((a,b)=>a-b);
+export function milestones(state, now=Date.now()) {
+ const dates=Object.values(state.learned).map(x=>x.learnedAt).filter(at=>Number.isFinite(at)&&at>=0&&at<=now).sort((a,b)=>a-b);
  return [5,10,25,50,100,250,500,1000].filter(n=>dates.length>=n).map(n=>({n,at:dates[n-1]}));
 }
 

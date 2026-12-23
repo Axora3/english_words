@@ -370,7 +370,7 @@
 /* ============ Progress ============ */
 .stat-strip.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
-.heatmap { --cell: clamp(14px, 4.4vw, 22px); display: flex; flex-direction: column; gap: var(--s2); overflow-x: auto; padding-bottom: 2px; width: max-content; max-width: 100%; }
+.heatmap { --cell: 24px; display: flex; flex-direction: column; gap: var(--s2); overflow-x: auto; padding-bottom: 2px; width: max-content; max-width: 100%; }
 .heat-months { display: grid; grid-template-columns: repeat(12, var(--cell)); gap: 4px; margin-left: 30px; color: var(--text-3); font-size: 10.5px; height: 14px; }
 .heat-months span { white-space: nowrap; overflow: visible; }
 .heat-body { display: flex; gap: 6px; }
@@ -460,7 +460,7 @@ button.heat-cell:hover { transform: scale(1.18); box-shadow: 0 0 0 1px var(--lin
 .cal-day.i2 { background: color-mix(in srgb, var(--mint) 26%, var(--surface-2)); }
 .cal-day.i3 { background: color-mix(in srgb, var(--mint) 40%, var(--surface-2)); }
 .cal-day.i4 { background: color-mix(in srgb, var(--mint) 58%, var(--surface-2)); }
-.cal-day.is-outside { opacity: .38; }
+.cal-day.is-outside { color: var(--text-2); border-style: dashed; }
 .cal-day.is-today > span { color: var(--accent-text); }
 .cal-day.is-today::after { content: ''; position: absolute; top: 9px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .cal-day.is-selected { box-shadow: inset 0 0 0 2px var(--accent); }

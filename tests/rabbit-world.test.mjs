@@ -5,6 +5,41 @@ import {changeHome,freshHome,layout,moodAfter,readHome,wallet,worldProgress} fro
 import {createRabbitUI} from '../rabbit-world-ui.js';
 import {startGrammar} from '../grammar.js';
 import {collectSeason} from '../rabbit-world.js';
+import {dressed} from '../rabbit-world-art.js';
+
+test('companion events render the expected pose and ignore stale media completions',()=>{
+ const events={
+  APP_OPENED:'welcome',LESSON_STARTED:'reading',WRITING_STARTED:'writing',MIC_STARTED:'speaking',
+  AUDIO_STARTED:'listening',ANSWER_CORRECT:'happy',ANSWER_INCORRECT:'thinking',IDLE_TIMEOUT:'sleeping',
+  USER_RETURNED:'welcome',BATTLE_STARTED:'excited',BATTLE_WON:'trophy',BATTLE_LOST:'thinking',
+  LEVEL_UP:'level-up',LESSON_COMPLETED:'celebrating'
+ };
+ for(const [event,expected] of Object.entries(events)){
+  const pose=moodAfter('idle',event);
+  assert.equal(pose,expected);
+  assert.ok(dressed(pose,freshHome().wear,true).includes('data-mood="'+expected+'"'));
+ }
+ assert.equal(moodAfter('speaking','AUDIO_ENDED'),'speaking');
+ assert.equal(moodAfter('listening','MIC_STOPPED'),'listening');
+ assert.equal(moodAfter('listening','AUDIO_ENDED'),'idle');
+});
+
+test('invalid purchase receipts, duplicate equipment and impossible room layouts cannot load',()=>{
+ const home=freshHome(),state=learner(4);
+ for(const item of ['scarf','plant'])assert.ok(changeHome(home,state,'buy',item));
+ assert.ok(changeHome(home,state,'place','plant'));
+ assert.ok(changeHome(home,state,'wear','scarf'));
+ assert.deepEqual(readHome(JSON.stringify(home)),home);
+ for(const edit of [
+  h=>h.wear.push('scarf'), h=>h.receipts.plant.id='unrelated', h=>h.scene='unknown',
+  h=>h.layouts.study.items.push(null), h=>h.layouts.garden=h.layouts.study,
+  h=>h.layouts.library=layout(h,'library')
+ ]){
+  const copy=structuredClone(home);
+  edit(copy);
+  assert.throws(()=>readHome(JSON.stringify(copy)),/storage/);
+ }
+});
 
 test('seasonal rewards survive rollover, reject shop bypass and cannot be claimed twice',()=>{
  const home=freshHome(),state=learner(1);

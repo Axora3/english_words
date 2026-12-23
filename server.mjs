@@ -13,6 +13,7 @@ const headers=type=>({'Content-Type':type,'Cache-Control':'no-cache','X-Content-
 const VENDOR=join(root,'node_modules/@supabase/supabase-js/dist/umd/supabase.js');
 function config(){try{return configModule(publicCloudConfig(readEnv(root)));}catch(error){console.warn('Cloud sync disabled:',error.message);return configModule({url:'',anonKey:''});}}
 async function serviceWorker(){const files=await shellFiles(root),extra=config();return renderServiceWorker(await readFile(join(root,'sw.js'),'utf8'),{version:'dev-'+await contentVersion(root,files,extra),mode:'dev',files:[...files,'config.js','vendor/supabase.js']});}
+const publicFiles=new Set([...await shellFiles(root),'widgets/English Words.js']);
 let assistant;
 const server=http.createServer(async(req,res)=>{try{
  const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -28,6 +29,8 @@ const server=http.createServer(async(req,res)=>{try{
   res.writeHead(200,headers(types['.js'])).end(data);
   return;
  }
+ const resource=path==='/'?'index.html':path.slice(1);
+ if(!publicFiles.has(resource)){res.writeHead(403).end();return;}
  const file=resolve(root,'.'+(path==='/'?'/index.html':path));
  if(!file.startsWith(root+'\\')&&!file.startsWith(root+'/')||/[\\/](node_modules|\.git|supabase|tests)([\\/]|$)|[\\/]\.env/.test(file.slice(root.length))){res.writeHead(403).end();return;}
  const data=await readFile(file);res.writeHead(200,headers(types[extname(file)]||'application/octet-stream'));res.end(data);

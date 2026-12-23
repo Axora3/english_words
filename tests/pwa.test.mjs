@@ -31,6 +31,10 @@ test('offline navigation serves the cached app; cross-origin and non-GET request
  ev=event({request:req('/#review','navigate')});sw.handlers.fetch(ev.e);assert.equal(await (await ev.done()).text(),'cached:./index.html');
  ev=event({request:req('/grammar-data.js')});sw.handlers.fetch(ev.e);assert.equal(await (await ev.done()).text(),'cached:./grammar-data.js');
  ev=event({request:req('/rest/v1/learning_states','cors','GET','https://abcd.supabase.co')});sw.handlers.fetch(ev.e);assert.equal(ev.done(),undefined,'Supabase requests go straight to the network, uncached');
+
+ for(const path of ['/api/account','/app.js?session=example','/config.js?private=1']){
+  ev=event({request:req(path)});sw.handlers.fetch(ev.e);assert.equal(ev.done(),undefined);
+ }
  ev=event({request:req('/app.js','cors','POST')});sw.handlers.fetch(ev.e);assert.equal(ev.done(),undefined);
 });
 test('activation deletes caches from older versions only',async()=>{
@@ -70,6 +74,7 @@ test('public cloud config accepts only the URL and anon/publishable key, never s
  assert.throws(()=>publicCloudConfig({SUPABASE_URL:'https://abcd.supabase.co',SUPABASE_ANON_KEY:'sb_secret_abc'}),/secret key/);
  assert.throws(()=>publicCloudConfig({SUPABASE_URL:'http://abcd.supabase.co',SUPABASE_ANON_KEY:jwt('anon')}),/https/);
  assert.throws(()=>publicCloudConfig({SUPABASE_URL:'https://abcd.supabase.co'}),/both/);
+ assert.throws(()=>publicCloudConfig({SUPABASE_URL:'https://example:example@abcd.supabase.co',SUPABASE_ANON_KEY:'sb_publishable_example'}));
  assert.match(configModule({url:'',anonKey:''}),/export const cloudConfig=\{"url":"","anonKey":""\}/);
  assert.equal(typeof readEnv(rootPath,{}),'object');
 });

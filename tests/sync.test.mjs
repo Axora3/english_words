@@ -71,3 +71,45 @@ test('forgetting the account link clears sync metadata but keeps learning data',
  const server=fakeServer(),local=fresh();markLearned(local,'1',at);const d=device(server,local);d.engine.setUser(user);await d.engine.syncNow();await d.engine.choose('use-device');
  d.engine.forget();assert.equal(d.status(),'signed-out');assert.equal(d.storage.getItem(SYNC_KEYS.META),null);assert.ok(d.state.learned['1']);
 });
+
+test('late cloud reads cannot switch the signed-out device back to synced',async()=>{
+ const server=fakeServer(),d=device(server),gate=Promise.withResolvers();
+ server.api.fetchState=()=>gate.promise;
+ d.engine.setUser(user);
+ const pending=d.engine.syncNow();
+ d.engine.forget();
+ const other=fresh();markLearned(other,'1',at);
+ gate.resolve({state:other,revision:1});
+ await pending;
+ assert.equal(d.status(),'signed-out');
+ assert.equal(d.state.learned['1'],undefined);
+ assert.equal(d.storage.getItem(SYNC_KEYS.META),null);
+});
+
+test('progress during first upload stays dirty and recovery copies follow account identity',async()=>{
+ const server=fakeServer(),local=fresh(),gate=Promise.withResolvers();
+ markLearned(local,'1',at);
+ const d=device(server,local),send=server.api.pushState;
+ server.api.pushState=async(...args)=>{await gate.promise;return send(...args);};
+ d.engine.setUser(user);await d.engine.syncNow();
+ const pending=d.engine.choose('use-device');
+ d.change(s=>markLearned(s,'2',at));
+ gate.resolve();await pending;
+ assert.ok(d.engine.hasUnsynced());
+ assert.equal(server.row.state.learned['2'],undefined);
+ await d.engine.syncNow();assert.ok(server.row.state.learned['2']);
+ d.engine.setUser({id:'u2'});await d.engine.syncNow();
+ assert.equal(d.engine.presyncState(),null);
+ assert.equal(d.engine.snapshot().verified,false);
+});
+
+test('a failed safety copy stops cloud replacement',async()=>{
+ const server=fakeServer(),local=fresh(),remote=fresh();
+ markLearned(local,'1',at);markLearned(remote,'2',at);
+ server.row={state:remote,revision:1};
+ const d=device(server,local);
+ d.engine.setUser(user);await d.engine.syncNow();
+ d.storage.setItem=()=>{throw Error('quota');};
+ await d.engine.choose('use-cloud');
+ assert.equal(d.status(),'error');assert.deepEqual(d.state,copy(local));
+});

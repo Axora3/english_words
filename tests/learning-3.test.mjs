@@ -7,6 +7,22 @@ import {privateLearningStore,dailyChoice,smartQueue,gameQuestion,dailyPlan,asses
 import {stories,dialogues} from '../learning-3-content.js';
 import {createLearning3} from '../learning-3-ui.js';
 
+test('stale tabs preserve unrelated notes and corrupt entries remain untouched',()=>{
+ let raw;
+ const storage={getItem:()=>raw,setItem:(_,value)=>{raw=value;}};
+ const first=privateLearningStore(storage),second=privateLearningStore(storage);
+ assert.ok(first.save(data=>data.notes.one={text:'one'}));
+ assert.ok(second.save(data=>data.notes.two={text:'two'}));
+ assert.deepEqual(Object.keys(privateLearningStore(storage).read().notes),['one','two']);
+ for(const change of [{notes:{one:null}},{journal:{today:{text:'ok',history:[1]}}},{drafts:{today:false}},{answers:[null]},{placement:{scores:{writing:null}}}]){
+  const broken=JSON.stringify({...second.read(),...change});
+  raw=broken;
+  assert.equal(privateLearningStore(storage).damaged,true);
+  assert.equal(first.save(data=>data.minutes=20),false);
+  assert.equal(raw,broken);
+ }
+});
+
 test('visual games offer distinct illustrated choices including the expected word',()=>{
  for(const mode of ['audio-art','word-art','sentence-art']){
   const q=gameQuestion([...baseWords,{id:'custom-x',word:'unknown'}],mode);

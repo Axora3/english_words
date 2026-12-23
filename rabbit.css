@@ -36,7 +36,7 @@ body { background: var(--bg); }
  display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--line);
 }
 .topbar-profile { width: 42px; height: 42px; }
-.topbar-profile .mascot, .home-avatar .mascot { width: 124%; max-width: none; overflow: clip; }
+.topbar-profile .mascot, .home-avatar .mascot { width: 100%; max-width: none; overflow: clip; }
 .home-avatar { width: 52px; height: 52px; }
 .bottom-nav { box-shadow: 0 -5px 15px color-mix(in srgb,var(--text) 5%,transparent); }
 .bottom-nav a.active { color: var(--accent-text); }
@@ -239,9 +239,9 @@ body { background: var(--bg); }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 12px; }
 .avatar-settings, .profile-weekly { display: grid; gap: 14px; }
 .avatar-options { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
-.avatar-option { display: grid; justify-items: center; align-content: start; min-width: 0; padding: 8px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: var(--fs-label); text-align: center; }
-.avatar-option .mascot { width: 55px; }
-.avatar-option small { color: var(--text-3); font-size: .68rem; overflow-wrap: anywhere; }
+.avatar-option { display: grid; grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere; justify-items: center; align-content: start; min-width: 0; padding: 8px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: var(--fs-label); text-align: center; }
+.avatar-option .mascot { width: min(100%,55px); }
+.avatar-option small { color: var(--text-3); font-size: .8125rem; overflow-wrap: anywhere; }
 .avatar-option[aria-pressed="true"] { border-color: var(--focus); background: var(--accent-soft); }
 .avatar-settings .inline-form { align-items: flex-end; }
 .avatar-settings .field { flex: 1; min-width: 0; }

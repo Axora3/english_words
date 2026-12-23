@@ -137,3 +137,21 @@ test('every English Words table has RLS enabled',async()=>{
  const rows=(await q(`select relname, relrowsecurity from pg_class where relnamespace='public'::regnamespace and relkind='r' and relname like 'ew\\_%'`)).rows;
  assert.equal(rows.length,5);for(const r of rows)assert.equal(r.relrowsecurity,true,r.relname);
 });
+
+test('arena tables and internal RPCs are private and definer paths are pinned',async()=>{
+ const exposed=await q(`
+   select c.relname from pg_class c
+   cross join (values ('authenticated'),('anon'),('service_role')) roles(role_name)
+   where c.relnamespace='ew_arena'::regnamespace and c.relkind='r'
+     and (not c.relrowsecurity or has_schema_privilege(role_name,c.relnamespace,'USAGE')
+       or has_table_privilege(role_name,c.oid,'SELECT,INSERT,UPDATE,DELETE'))
+   union all
+   select p.proname from pg_proc p
+   cross join (values ('authenticated'),('anon'),('service_role')) roles(role_name)
+   where (p.pronamespace='ew_arena'::regnamespace or p.oid='public.ew_arena_action(text,uuid,text)'::regprocedure)
+     and has_function_privilege(role_name,p.oid,'EXECUTE')
+   union all
+   select proname from pg_proc where pronamespace='public'::regnamespace and left(proname,3)='ew_'
+     and prosecdef and not coalesce(proconfig @> array['search_path=""'],false)`);
+ assert.deepEqual(exposed.rows,[]);
+});

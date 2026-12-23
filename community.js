@@ -19,6 +19,19 @@ export function createCommunity({getUser,language,toast,react,render}) {
  const landName=id=>l(...landNames[id-1]);
  const isRoom=()=>route==='rooms'||route==='study';
  let board='global';
+ let roomClosed=false;
+ const rendered=new WeakMap();
+ const roomKey=()=>`ew-room:${owner}:${route}`;
+ function savedCode(){
+  try{return sessionStorage.getItem(roomKey())||'';}catch{return '';}
+ }
+ function rememberRoom(data){
+  room=data;
+  try{
+   if(data)sessionStorage.setItem(roomKey(),data.code);
+   else sessionStorage.removeItem(roomKey());
+  }catch{/* Private browsing may disable storage. */}
+ }
  function reset(){
   clearTimeout(timer);
   sequence++;
@@ -28,15 +41,20 @@ export function createCommunity({getUser,language,toast,react,render}) {
  }
  function sync(next){
   const user=getUser();
-  if(user!==owner){reset();owner=user;}
+  if(user!==owner||!navigator.onLine){reset();owner=user;}
   const entering=route!==next;
   if(entering){
    clearTimeout(timer);
+   sequence++;
+   waiting=false;
+   error=false;
+   room=null;
+   roomClosed=false;
+   if(snapshot)delete snapshot.lookup;
    route=next;
-   if(!communityRoutes.includes(route)){sequence++;waiting=false;}
   }
   if(!owner||!navigator.onLine||!communityRoutes.includes(route))return;
-  if((!snapshot||entering&&route==='leagues')&&!waiting&&!error)void request('state');
+  if((!snapshot||entering)&&!waiting&&!error)void request('state');
   else schedule();
  }
  function schedule(){
@@ -52,9 +70,20 @@ export function createCommunity({getUser,language,toast,react,render}) {
   const el=document.getElementById('arena-live');
   if(!el)return;
   const html=body();
-  if(el.dataset.snapshot===html)return;
+  if((rendered.get(el)??el.innerHTML)===html)return;
+  const active=document.activeElement;
+  const focus=el.contains(active)?active:null;
+  const key=node=>node.closest('form')?.dataset.communityForm+':'+node.name;
+  const drafts=new Map([...el.querySelectorAll('input, select')].map(node=>[key(node),node.value]));
   el.innerHTML=html;
-  el.dataset.snapshot=html;
+  rendered.set(el,html);
+  for(const node of el.querySelectorAll('input, select')){
+   if(drafts.has(key(node)))node.value=drafts.get(key(node));
+   if(focus&&key(focus)===key(node))node.focus({preventScroll:true});
+  }
+  if(focus?.dataset.community){
+   [...el.querySelectorAll('[data-community]')].find(node=>node.dataset.community===focus.dataset.community&&node.dataset.value===focus.dataset.value)?.focus({preventScroll:true});
+  }
  }
  async function request(name,value='',fields={}){
   if(!owner||!navigator.onLine)return;
@@ -76,19 +105,38 @@ export function createCommunity({getUser,language,toast,react,render}) {
    if(result.error)throw result.error;
    const data=result.data;
    if(data)offset=Date.parse(data.server_time)-Date.now();
-   if(forRoom)room=data;
+   if(forRoom){rememberRoom(data);roomClosed=false;}
    else {
     if(!snapshot?.match&&data.match)react('BATTLE_STARTED');
     if(snapshot?.match&&data.history[0]?.id===snapshot.match.id)react(data.history[0].result==='win'?'BATTLE_WON':'BATTLE_LOST');
-    if(poll&&snapshot?.lookup)data.lookup=snapshot.lookup;
+    if(poll&&snapshot?.lookup&&Date.now()<snapshot.lookupUntil){
+     data.lookup=snapshot.lookup;
+     data.lookupUntil=snapshot.lookupUntil;
+    }
+    if(name==='lookup')data.lookupUntil=Date.now()+30000;
     snapshot=data;
    }
    error=false;
+   if(!forRoom&&isRoom()&&!room&&savedCode()){
+    waiting=false;
+    return request('room-state','',{code:savedCode()});
+   }
    if(!poll&&['invite','challenge'].includes(name)&&route!=='arena')location.hash='arena';
    patch();
-  }catch{
+  }catch(reason){
    if(serial!==sequence)return;
-   if(poll){error=true;patch();}
+   if(name==='room-state'&&reason.message==='unavailable'){
+    rememberRoom(null);
+    roomClosed=true;
+    error=false;
+    patch();
+   }
+   else if(poll){error=true;patch();}
+   else if(name==='lookup'){
+    delete snapshot.lookup;
+    patch();
+    toast(l('Код олдсонгүй эсвэл холбогдох боломжгүй.','Code not found or unavailable.'),true);
+   }
    else toast(l('Үйлдэл амжилтгүй. Код, өрөө болон тоглолтын төлөвөө шалгана уу.','Action unavailable. Check the code, room and match status.'),true);
   }finally{
    if(serial===sequence){waiting=false;schedule();}
@@ -125,6 +173,7 @@ export function createCommunity({getUser,language,toast,react,render}) {
   if(name==='retry'){error=false;void request(isRoom()&&room?'room-state':'state');return;}
   if(['block','forfeit'].includes(name)&&!confirm(l('Үргэлжлүүлэх үү? Идэвхтэй тоглолтод ялагдал тооцно.','Continue? An active match will count as a loss.')))return;
   if(name==='room-answer')void request(name,'',{choice:Number(value),round:room.round});
+  else if(name==='room-ready')void request(name,'',{ready:!room.members.find(m=>m.self).ready});
   else void request(name,value);
  });
  function quiz(game,submitted,team=false){
@@ -150,11 +199,18 @@ export function createCommunity({getUser,language,toast,react,render}) {
   if(snapshot.match)return duel(snapshot.match);
   const {history,queue}=snapshot;
   const result={win:l('Ялалт','Win'),loss:l('Ялагдал','Loss'),draw:l('Тэнцээ','Draw')};
+  const outcome=h=>{
+   const delta=h.delta?' · Elo '+(h.delta>0?'+':'')+h.delta:'';
+   const land=h.district?' · '+landName(h.district):'';
+   const label=h.captured?l('Нутаг эзэллээ','Territory captured'):h.defended?l('Нутаг хамгааллаа','Territory defended'):'';
+   return result[h.result]+' · '+h.score+' – '+h.opponent_score+' · '+esc(h.opponent)+delta+land+
+    (label?'<strong class="land-outcome">'+label+'</strong>':'');
+  };
   return box(l('Өрсөлдөгч олох','Find a player'),queue?
    line(l('Хайж байна…','Searching…'),action('leave_queue',l('Болих','Cancel'))):
    `<div class="arena-actions">${action('queue',l('Энгийн','Casual'),'casual','primary')}${action('queue',l('Чансаатай','Ranked'),'ranked')}</div>`+
    form('invite',field(l('Өрсөлдөгчийн код','Player code'),'code',16),l('Урих','Invite')))+
-   (history.length?box(l('Тоглолтын түүх','Recent matches'),history.map(h=>line(result[h.result]+' · '+h.score+' – '+h.opponent_score+' · '+esc(h.opponent),action('invite',l('Дахин тоглох','Rematch'),h.opponent))).join('')):'');
+   (history.length?box(l('Тоглолтын түүх','Recent matches'),history.map(h=>line(outcome(h),action('invite',l('Дахин тоглох','Rematch'),h.opponent))).join('')):'');
  }
  function friends(){
   const s=snapshot;
@@ -194,7 +250,8 @@ export function createCommunity({getUser,language,toast,react,render}) {
  function rooms(){
   if(!room){
    const modes=route==='study'?['study']:['duel','team','group'];
-   return box(l('Хувийн өрөө','Private room'),form('room-create',
+   return (roomClosed?notice(l('Өрөө хаагдсан байна.','This room is no longer available.')):'')+
+    box(l('Хувийн өрөө','Private room'),form('room-create',
     field(l('Өрөөний нэр','Room name'),'title',40)+choose(l('Төрөл','Mode'),'mode',modes.map(k=>[k,l(...modeNames[k])]))+
     choose(l('Асуулт','Questions'),'count',[[5,5],[3,3],[10,10]])+choose(l('Секунд','Seconds'),'seconds',[[45,45],[20,20],[90,90]]),l('Үүсгэх','Create')))+
     box(l('Өрөөнд орох','Join a room'),form('room-join',field(l('Өрөөний код','Room code'),'code',12),l('Нэгдэх','Join')));
@@ -202,19 +259,29 @@ export function createCommunity({getUser,language,toast,react,render}) {
   const self=room.members.find(m=>m.self);
   const score=members=>members.reduce((n,m)=>n+m.score,0);
   const team=room.mode==='team';
-  const totals=team?[1,2].map(t=>score(room.members.filter(m=>m.team===t))).join(' – '):room.mode==='study'?score(room.members)+' / '+(room.total*room.members.length):'';
+  const teams=[1,2].map(t=>room.members.filter(m=>m.team===t));
+  const [a,b]=teams.map(score);
+  const totals=team?'A '+a+' – '+b+' B':room.mode==='study'?score(room.members)+' / '+(room.total*room.members.length):'';
+  const eligible=room.members.length>=2&&(!team||teams[0].length===teams[1].length&&teams[0].length>=2);
+  const winners=room.members.filter(m=>m.score===Math.max(...room.members.map(x=>x.score)));
+  const won=team?(self.team===1?a>b:b>a):winners.includes(self);
+  const tied=team?a===b:winners.length>1&&won;
+  const outcome=room.mode==='study'?l('Хамтын дүн','Shared results'):tied?l('Тэнцээ','Draw'):won?l('Ялалт','Win'):l('Ялагдал','Loss');
   return box(esc(room.title)+' · '+esc(room.code),'<p>'+l(...modeNames[room.mode])+' · '+room.total+' × '+room.seconds+' s</p>'+
-   (room.finished?'<h3>'+l('Дүн','Results')+'</h3>':'')+'<strong>'+totals+'</strong>'+
+   (room.finished?'<h3 role="status">'+outcome+'</h3>':'')+'<strong>'+totals+'</strong>'+
    room.members.map(m=>line((team?(m.team===1?'A · ':'B · '):'')+(m.self?l('Та','You'):esc(m.code)),room.round?m.score:m.ready?'✓':'…')).join('')+
    (room.question?quiz(room,self.submitted,true):room.finished?'':action('room-ready',self.ready?l('Болих','Undo ready'):l('Бэлэн','Ready'))+
-    (room.host?action('room-start',l('Эхлэх','Start'),'','primary'):''))
+    (team&&!eligible?'<p>'+l('Баг бүр 2 эсвэл 3 тоглогчтой, ижил тоотой байна.','Each team needs the same number of players, two or three.')+'</p>':'')+
+    (room.host?action('room-start',l('Эхлэх','Start'),'','primary',!eligible||!room.members.every(m=>m.ready)):''))
     +action('room-leave',l('Гарах','Leave'),'','ghost'));
  }
  function body(){
   if(error)return notice(l('Холболтыг шалгана уу.','Check the connection or server setup.'))+action('retry',l('Дахин оролдох','Retry'));
   if(!snapshot)return '<p role="status">'+l('Холбогдож байна…','Connecting…')+'</p>';
   const view={arena,friends,leagues,conquest,rooms,study:rooms}[route];
-  return line(l('Миний код','My code')+' · '+esc(snapshot.code),'Elo '+snapshot.rating)+view();
+  const invite=route!=='arena'&&snapshot.match?.incoming&&snapshot.match.status==='invited'?
+   linkRow('#arena',l('Тоглох урилга','Battle invitation')+' · '+esc(snapshot.match.opponent),{ic:'trophy'}):'';
+  return line(l('Миний код','My code')+' · '+esc(snapshot.code),'Elo '+snapshot.rating)+invite+view();
  }
  function view(title,configured){
   const links=[

@@ -24,6 +24,6 @@ const version=await contentVersion('dist',precache);
 await writeFile('dist/sw.js',renderServiceWorker(await readFile('sw.js','utf8'),{version,mode:'production',files:precache}),'utf8');
 await mkdir('widgets',{recursive:true});await mkdir('dist/widgets',{recursive:true});
 const widgetScript=buildWidgetScript(emptyState());
-await writeFile('widgets/English Words.js',widgetScript,'utf8');
+// Leave the user's checked-out widget untouched during builds.
 await writeFile('dist/widgets/English Words.js',widgetScript,'utf8');
 console.log(`Built dist/ (${precache.length} precached files, cache ${version}, cloud sync ${cloud.url?'configured for '+cloud.url:'not configured'}).`);

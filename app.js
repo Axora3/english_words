@@ -276,7 +276,7 @@ async function startCloud(){
    if(event==='PASSWORD_RECOVERY'){accountUI.recovery=true;if(route!=='account')go('account');}
    if(event==='SIGNED_OUT')syncEngine.setUser(null);
    else if(session?.user)syncEngine.setUser(session.user);
-   if(event==='SIGNED_IN'){accountUI.backups=null;accountUI.message=null;}
+   if(event==='SIGNED_IN'||event==='SIGNED_OUT'){accountUI.profile=null;accountUI.backups=null;accountUI.message=null;}
    if(!settingsDirty)render();
   });
  }catch(e){cloudStarted=false;console.warn('Cloud sync unavailable:',e?.message||e);}
@@ -294,7 +294,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){ensureDay
 const getUser=()=>syncEngine.snapshot().user?.id||null;
 const language=()=>state.settings.language;
 const rabbitUI=createRabbitUI({lang:language,state:()=>state,scope:getUser,render});
-const learning3=createLearning3({getLanguage:language,getScope:()=>getUser()||'guest',getWords:()=>words,getState:()=>state,speak,stopSpeaking:()=>playback.stop(),persist,render});
+const learning3=createLearning3({react:rabbitUI.event,getLanguage:language,getScope:()=>getUser()||'guest',getWords:()=>words,getState:()=>state,speak,stopSpeaking:()=>playback.stop(),persist,render});
 const community=createCommunity({getUser,language,toast,react:rabbitUI.event,render});
 const reports=createReports({getState:()=>state,getName:()=>getUser()?accountUI.profile?.id===getUser()?accountUI.profile.display_name:'':localName,scope:getUser,render,toast});
 ensureDay(state,words);pruneNotified(state);persist();render();

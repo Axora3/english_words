@@ -16,7 +16,7 @@ export function grammarPage(state, { t, esc, dateLabel, level: chosen }) {
   const level = chosen && levels.includes(chosen) ? chosen : current?.level || 'A1';
   const fmt = d => dateLabel(d, {year: 'numeric', month: 'short', day: 'numeric'});
   const levelStats = levels.map(lv => { const group = lessons.filter(l => l.level === lv); return {lv, total: group.length, done: group.filter(l => grammar?.completed[l.id]).length}; });
-  const ramp = `<ol class="level-ramp">${levelStats.map(s => `<li class="${s.lv === (current?.level || 'A1') ? 'is-current' : ''}">${cefr(s.lv)}${progressBar(pct(s.done, s.total), {label: s.lv, size: 'thin', tone: s.done === s.total ? 'tone-mint' : ''})}<small class="num">${s.done}/${s.total}</small></li>`).join('')}</ol>`;
+  const ramp = `<ol class="level-ramp" tabindex="0">${levelStats.map(s => `<li class="${s.lv === (current?.level || 'A1') ? 'is-current' : ''}">${cefr(s.lv)}${progressBar(pct(s.done, s.total), {label: s.lv, size: 'thin', tone: s.done === s.total ? 'tone-mint' : ''})}<small class="num">${s.done}/${s.total}</small></li>`).join('')}</ol>`;
   const hero = !grammar ? `<section class="course-hero">
       <div class="course-copy"><p class="eyebrow">A1 → C1 · 100 ${L('lesson').toLowerCase()}</p><h2>${L('courseIntro')}</h2><p class="muted-copy">${t('grammarIntro')}</p><p class="key-hint">${icon('calendar-event')}${t('grammarCadence')}</p><div class="hero-actions">${button(t('grammarStart'), {action: 'grammar-start', size: 'lg', iconEnd: 'arrow-right'})}</div></div>
       <div class="course-side">${mascot('reading',{scene:true})}</div>${ramp}</section>`

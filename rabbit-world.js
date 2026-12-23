@@ -79,17 +79,28 @@ export function freshHome(){
  return {name:'',pose:'idle',receipts:{},wear:[],layouts:{},tier:0,scene:'meadow'};
 }
 export function readHome(raw){
- if(!raw)return freshHome();
+ if(raw==null)return freshHome();
  const home=JSON.parse(raw);
+ const record=value=>value&&typeof value==='object'&&!Array.isArray(value);
  if(!home||!poses.includes(home.pose)||typeof home.name!=='string'||!Array.isArray(home.wear)||
-    !Number.isInteger(home.tier)||!tiers[home.tier]||!home.layouts||!home.receipts)throw Error('storage');
+    !Number.isInteger(home.tier)||!tiers[home.tier]||!record(home.layouts)||!record(home.receipts)||
+    !['meadow','sea','dusk'].includes(home.scene)||new Set(home.wear).size!==home.wear.length)throw Error('storage');
  for(const [id,r] of Object.entries(home.receipts)){
-  if(!catalog.some(i=>i.id===id)||!Number.isSafeInteger(r?.at)||r.price!==catalog.find(i=>i.id===id).price)throw Error('storage');
+  const item=catalog.find(i=>i.id===id);
+  if(!item||item.tier>home.tier||!Number.isSafeInteger(r?.at)||r.at<0||r.price!==item.price||
+    r.id!==(item.season===undefined?'purchase:':'season:')+id)throw Error('storage');
  }
  for(const id of home.wear)if(!home.receipts[id]||!catalog.some(i=>i.id===id&&!i.room))throw Error('storage');
- for(const room of Object.values(home.layouts)){
+ const placed=new Set();
+ for(const [key,room] of Object.entries(home.layouts)){
+  if(!rooms.some(([id,tier])=>key===id&&home.tier>=tier))throw Error('storage');
   if(!room||!['mint','cream','blue'].includes(room.wall)||!['wood','sand','grass'].includes(room.floor)||
-   !Array.isArray(room.items)||room.items.some(id=>id!==null&&(!home.receipts[id]||!catalog.some(i=>i.id===id&&i.room))))throw Error('storage');
+   !Array.isArray(room.items)||room.items.length!==3)throw Error('storage');
+  for(const id of room.items){
+   if(id===null)continue;
+   if(placed.has(id)||!home.receipts[id]||!catalog.some(i=>i.id===id&&i.room))throw Error('storage');
+   placed.add(id);
+  }
  }
  return home;
 }

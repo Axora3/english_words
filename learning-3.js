@@ -9,26 +9,37 @@ const fresh = () => ({ minutes: 15, placement: null, journal: {}, notes: {}, sto
 export function privateLearningStore(storage, scope = 'guest') {
   const storageKey = privateLearningKey + ':' + scope;
   let current = fresh();
-  let failed = false;
-  try {
+  const record = value => value && typeof value === 'object' && !Array.isArray(value);
+  function load() {
     const raw = storage.getItem(storageKey);
-    if (raw) {
-      const value = JSON.parse(raw);
-      if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('invalid learning data');
-      if (!['notes','journal','stories'].every(k=>value[k] && typeof value[k]==='object' && !Array.isArray(value[k])) || !Array.isArray(value.focus)) throw Error('invalid learning records');
-      current = { ...current, ...value };
-    }
-  } catch { failed = true; }
+    if (raw == null) return fresh();
+    const value = JSON.parse(raw);
+    const entry = ([id,item]) => /^[\w-]+$/.test(id) && record(item) && typeof item.text === 'string'
+      && (item.history == null || (Array.isArray(item.history) && item.history.every(text=>typeof text === 'string')));
+    if (!record(value) || !['notes','journal','stories'].every(k=>record(value[k])) || !Array.isArray(value.focus)
+        || !Object.entries(value.notes).every(entry) || !Object.entries(value.journal).every(entry)
+        || (value.drafts != null && (!record(value.drafts) || Object.values(value.drafts).some(text=>typeof text !== 'string')))
+        || (value.placement != null && (!record(value.placement.scores) || !Object.values(value.placement.scores).every(record)))
+        || (value.answers != null && (!Array.isArray(value.answers) || value.answers.length >= assessment.length
+          || !value.answers.every((answer,i)=>answer === null ? assessment[i].audio : typeof answer === 'string'))))
+      throw Error('invalid learning records');
+    return { ...fresh(), ...value };
+  }
+  let failed = false;
+  try { current = load(); } catch { failed = true; }
   return {
     read: () => current,
+    get damaged() { return failed; },
     save(change) {
       if (failed) return false;
-      const next = structuredClone(current);
-      change(next);
-      try { storage.setItem(storageKey, JSON.stringify(next)); }
-      catch { return false; }
-      current = next;
-      return true;
+      try {
+        // Apply to the most recent copy so another tab's independent edits survive.
+        const next = load();
+        if (change(next) === false) return false;
+        storage.setItem(storageKey, JSON.stringify(next));
+        current = next;
+        return true;
+      } catch { return false; }
     }
   };
 }

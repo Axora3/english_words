@@ -181,6 +181,10 @@ test('overlapping battles for open land settle only the first win',async()=>{
   const winner=(await snapshot(alice)).code;
   await act(bob,'forfeit',first);
   await act(david,'forfeit',second);
+  assert.equal((await snapshot(alice)).history[0].captured,true);
+  const stale=(await snapshot(carol)).history[0];
+  assert.equal(stale.settlement,'superseded');
+  assert.equal(stale.captured,false);
   const district=(await db.query('select revision, owner from ew_arena.land where district=2')).rows[0];
   assert.deepEqual(district,{revision:1,owner:winner});
 });
@@ -232,4 +236,95 @@ test('private study, group and duel rooms enforce blocks, empty lobby cancellati
     await room(carol,'leave',code);
     await assert.rejects(room(bob,'state',code),/unavailable/);
   }
+});
+
+test('3v3 readiness is idempotent, stale answers cannot score, and disconnects exhaust the clock',async()=>{
+  const extras=[5,6].map(i=>alice.slice(0,-1)+i);
+  await db.query('insert into auth.users(id) values ($1),($2)',extras);
+  await db.exec("update ew_arena.players set budget_start=now()-interval '2 minutes'");
+  const players=[alice,bob,carol,david,...extras];
+  const {code}=await room(alice,'create',null,settings);
+  for(const id of players.slice(1))await room(id,'join',code);
+  for(const id of players)await room(id,'ready',code,{ready:true});
+  await assert.rejects(room(alice,'ready',code,{ready:'true'}),/invalid ready/);
+  const again=await room(bob,'ready',code,{ready:true});
+  assert.ok(again.members.every(m=>m.ready&&!m.submitted));
+  const active=await room(alice,'start',code);
+  assert.deepEqual(active.members.map(m=>m.team),[1,1,1,2,2,2]);
+  const key=(await db.query('select correct from ew_arena.questions where prompt=$1',[active.question.prompt])).rows[0].correct;
+  await assert.rejects(room(bob,'answer',code,{round:2,choice:key}),/invalid action/);
+  await room(alice,'answer',code,{round:1,choice:key,score:1000});
+  await db.query("update ew_arena.rooms set deadline=now()-interval '3 minutes' where code=$1",[code]);
+  const result=await room(extras[1],'state',code);
+  assert.equal(result.finished,true);
+  assert.equal(result.question,null);
+  assert.deepEqual([1,2].map(team=>result.members.filter(m=>m.team===team).reduce((n,m)=>n+m.score,0)),[1,0]);
+  await assert.rejects(room(bob,'answer',code,{round:3,choice:key}),/invalid action/);
+  assert.deepEqual((await room(extras[1],'state',code)).members,result.members);
+});
+
+test('blocking after joining removes a guest before start and prevents rejoining',async()=>{
+  const b=await snapshot(bob);
+  for(const host of [alice,bob,carol]){
+    const {code}=await room(host,'create',null,{...settings,mode:'study'});
+    if(host!==alice)await room(alice,'join',code);
+    if(host!==bob)await room(bob,'join',code);
+    await act(alice,'block',null,b.code);
+    const removed=host===alice?bob:alice;
+    await assert.rejects(room(removed,'state',code),/unavailable/);
+    await assert.rejects(room(removed,'join',code),/unavailable/);
+    await act(alice,'unblock',null,b.code);
+    await room(host,'leave',code);
+  }
+});
+
+test('conquest receipts survive replays, differentiate defense, and release land on deletion',async()=>{
+  const [host,guest]=[7,8].map(i=>alice.slice(0,-1)+i);
+  await db.query('insert into auth.users(id) values ($1),($2)',[host,guest]);
+  const defender=(await snapshot(guest)).code;
+  for(const action of ['captured','defended']){
+    const {match}=await act(host,'challenge',null,defender,3);
+    await act(guest,'accept',match.id,null,3);
+    for(const id of [host,guest])await act(id,'ready',match.id,null,3);
+    const loss=await act(host,'forfeit',match.id);
+    assert.equal(loss.history[0][action],false);
+    await assert.rejects(act(host,'forfeit',match.id),/invalid match/);
+    const history=(await snapshot(guest)).history;
+    assert.equal(history[0].district,3);
+    assert.equal(history[0].settlement,action);
+    assert.equal(history[0][action],true);
+    assert.equal(history.filter(h=>h.id===match.id).length,1);
+    if(action==='captured')await db.exec("update ew_arena.land set protected_until=now()-interval '1 second' where district=3");
+  }
+  assert.equal((await snapshot(host)).land[2].protected,true);
+  await as(guest,'select ew_delete_my_account() result');
+  const land=(await db.query('select owner,revision,protected_until from ew_arena.land where district=3')).rows[0];
+  assert.deepEqual(land,{owner:null,revision:3,protected_until:null});
+  assert.equal((await act(host,'challenge',null,(await snapshot(bob)).code,3)).stake,3);
+});
+
+test('a rolled-back ownership transfer leaves the active battle, stake and prior owner intact',async()=>{
+  const [attacker,owner]=[9,'a'].map(i=>alice.slice(0,-1)+i);
+  await db.query('insert into auth.users(id) values ($1),($2)',[attacker,owner]);
+  const before=(await snapshot(owner)).code;
+  const after=(await snapshot(attacker)).code;
+  await db.query('update ew_arena.land set owner=$1,revision=2 where district=4',[before]);
+  const {match}=await act(attacker,'challenge',null,before,4);
+  await act(owner,'accept',match.id,null,4);
+  await act(attacker,'ready',match.id,null,4);
+  await act(owner,'ready',match.id,null,4);
+  await db.exec('begin');
+  try{
+    assert.equal((await act(owner,'forfeit',match.id)).land[3].owner,after);
+  }finally{await db.exec('rollback');}
+  const restored=await snapshot(owner);
+  assert.equal(restored.match.status,'active');
+  assert.equal(restored.land[3].owner,before);
+  assert.deepEqual((await db.query('select settled,settlement from ew_arena.stakes where match_id=$1',[match.id])).rows,[{settled:false,settlement:null}]);
+  await act(owner,'forfeit',match.id);
+  const result=await snapshot(attacker);
+  assert.equal(result.land[3].owner,after);
+  assert.equal(result.land[3].protected,true);
+  assert.equal(result.history[0].captured,true);
+  assert.equal(result.rating,1000);
 });
