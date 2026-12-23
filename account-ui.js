@@ -29,7 +29,7 @@ export class AccountUI{
   if(this.recovery)return head+msg+this.passwordForm(true);
   if(!user)return head+msg+`<div class="account-entry">${this.authForm()}${this.compare()}</div>`;
   if(this.backups===null){this.backups=undefined;this.loadCloud();}
-  return head+msg+this.status(sync)+(sync.plan?this.firstSync(sync):'')+(sync.presync?this.presync(sync):'')+this.backupsView()+this.profileView()+this.passwordForm(false)+this.signOutView(sync)+this.deleteView();
+  return head+msg+this.status(sync)+(sync.plan&&!sync.deviceBlocked?this.firstSync(sync):'')+(sync.presync?this.presync(sync):'')+this.backupsView()+this.profileView()+this.passwordForm(false)+this.signOutView(sync)+this.deleteView();
  }
  compare(){const L=k=>this.L(k);return `<section class="compare-grid"><div class="panel">${iconTile('device-mobile','listening')}<h2>${L('deviceData')}</h2><p class="muted-copy">${L('cloudOffHelp')}</p></div><div class="panel">${iconTile('cloud','quiz')}<h2>${L('cloudData')}</h2><p class="muted-copy">${L('cloudBenefits')}</p></div></section>`;}
  authForm(){
@@ -44,8 +44,8 @@ export class AccountUI{
    ${!navigator.onLine?`<p class="key-hint">${icon('wifi-off')}${L('needsInternet')}</p>`:''}</form></section>`;}
  status(sync){const L=k=>this.L(k),s=sync.status;
   return `<section class="panel sync-panel"><div class="sync-head">${iconTile(syncIcon[s]||'cloud',s==='error'?'speaking':s==='offline'?'writing':'spelling')}<div><p class="eyebrow">${L('signedInAs')}</p><h2>${esc(sync.user.email)}</h2></div>${badge(L(syncLabel[s]||'synced'),tone[s])}</div>
-   <dl class="facts"><div><dt>${L('lastSynced')}</dt><dd>${this.fmt(sync.lastSyncedAt)}</dd></div></dl>${sync.error?notice(esc(sync.error),{tone:'tone-danger',ic:'alert-triangle'}):''}
-   <div class="form-actions start">${button(L('syncNow'),{action:'a-sync',ic:'refresh',kind:'secondary',attrs:s==='syncing'||!navigator.onLine?'disabled':''})}</div></section>`;}
+   <dl class="facts"><div><dt>${L('lastSynced')}</dt><dd>${this.fmt(sync.lastSyncedAt)}</dd></div></dl>${sync.error?notice(esc(sync.deviceBlocked?L('transferHelp'):sync.error),{tone:'tone-danger',ic:'alert-triangle'}):''}
+   <div class="form-actions start">${sync.deviceBlocked?button(L('transferDevice'),{action:'a-transfer',attrs:this.btnBusy('transfer')}):button(L('syncNow'),{action:'a-sync',ic:'refresh',kind:'secondary',attrs:s==='syncing'||!navigator.onLine?'disabled':''})}</div></section>`;}
  firstSync(sync){const L=k=>this.L(k),p=sync.plan,row=(k,v)=>`<li><span>${this.t(k)}</span><b class="num">${v}</b></li>`;
   const summary=x=>x?`<ul class="summary-list">${row('learned',x.learned)}${row('reviewed',x.reviews)}${row('favorites',x.favorites)}${row('grammar',x.grammar)}${row('p.collections',x.collections)}</ul>`:'';
   return `<section class="panel first-sync" aria-labelledby="first-sync-title">${sectionHeader(L('firstSync'),{id:'first-sync-title',sub:L('firstSyncHelp')})}${p.foreign?notice(L('foreignWarn'),{tone:'tone-warning',ic:'alert-triangle'}):''}
@@ -63,6 +63,10 @@ export class AccountUI{
 
  async click(action,value){if(!action.startsWith('a-'))return false;const L=k=>this.L(k),sync=this.ctx.sync();
   if(action==='a-mode'){this.mode=value;this.message=null;this.ctx.render();}
+  else if(action==='a-transfer'){
+   const owner=this.owner();
+   if(owner&&sync.snapshot().deviceBlocked&&confirm(L('transferConfirm')))await this.run('transfer',()=>sync.transferDevice(owner));
+  }
   else if(action==='a-sync')await this.run('sync',()=>sync.syncNow());
   else if(action==='a-choose')await this.run('choose',async()=>{await sync.choose(value);this.backups=null;});
   else if(action==='a-presync-download'){const s=sync.presyncState();if(s)this.ctx.download(JSON.stringify(s,null,2),'english-words-before-sync.json');}
@@ -70,7 +74,7 @@ export class AccountUI{
   else if(action==='a-backup')await this.run('backup',async()=>{const owner=this.owner();await data.createBackup(this.state,'manual');if(owner!==this.owner())return;await this.loadCloud();this.ctx.toast(L('backupSaved'));});
   else if(action==='a-restore'){if(!confirm(L('restoreConfirm')))return true;await this.run('restore',async()=>{const owner=this.owner();const restored=await data.getBackup(value);if(owner!==this.owner())return;if(!validBackup(restored))throw Error(this.t('importError'));await data.createBackup(this.state,'before-restore');if(owner!==this.owner())return;this.ctx.applyState(restored,{dirty:true});await sync.syncNow();if(owner!==this.owner())return;await this.loadCloud();this.ctx.toast(L('restored'));});}
   else if(action==='a-backup-delete'){if(!confirm(L('backupDeleteConfirm')))return true;await this.run('backup',async()=>{const owner=this.owner();await data.deleteBackup(value);if(owner!==this.owner())return;await this.loadCloud();});}
-  else if(action==='a-signout'){const clear=value==='clear';if(clear&&!confirm(L('signOutClear')+'?'))return true;await this.run('signout',async()=>{if(sync.hasUnsynced()&&navigator.onLine)await sync.syncNow().catch(()=>{});if(clear&&sync.hasUnsynced()&&!confirm(L('unsyncedWarn')))return;await auth.signOut();sync.forget();this.backups=null;this.profile=null;if(clear)this.ctx.resetLocal();this.ctx.toast(L('signedOut'));});}
+  else if(action==='a-signout'){const owner=this.owner(),clear=value==='clear';if(clear&&!confirm(L('signOutClear')+'?'))return true;await this.run('signout',async()=>{if(sync.hasUnsynced()&&navigator.onLine)await sync.syncNow().catch(()=>{});if(clear&&sync.hasUnsynced()&&!confirm(L('unsyncedWarn')))return;await auth.signOut();this.backups=null;this.profile=null;if(clear&&owner)this.ctx.clearAccountLocal(owner);this.ctx.toast(L('signedOut'));});}
   else return false;return true;}
  async submit(form){if(!form.id.startsWith('a-'))return false;const L=k=>this.L(k),f=new FormData(form);
   if(form.id==='a-auth-form'){const email=String(f.get('email')||'').trim(),password=String(f.get('password')||'');
@@ -89,6 +93,6 @@ export class AccountUI{
   else if(form.id==='a-password-form'){const p=String(f.get('password')||'');if(p.length<8){this.say(L('passwordHint'),'tone-danger');return true;}await this.run('password',async()=>{await auth.updatePassword(p);this.recovery=false;this.ctx.toast(L('passwordUpdated'));});}
   else if(form.id==='a-profile-form'){const name=String(f.get('display_name')||'').trim().slice(0,80);await this.run('profile',async()=>{const owner=this.owner();await data.saveProfile({display_name:name||null,preferred_language:this.state.settings.language,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone?.slice(0,64)||null});if(owner!==this.owner())return;this.profile={...this.profile,display_name:name};this.ctx.toast(L('saved2'));});}
   else if(form.id==='a-delete-form'){if(f.get('confirm')!=='DELETE'){this.say(L('deleteType'),'tone-danger');return true;}const keep=form.elements.keepLocal.checked;if(!confirm(L('deleteHelp')))return true;
-   await this.run('delete',async()=>{const r=await auth.deleteAccount();await auth.signOut().catch(()=>{});this.ctx.sync().forget();this.backups=null;if(!keep)this.ctx.resetLocal();this.ctx.toast(L(r?.login_deleted===false?'dataDeletedLoginKept':'accountDeleted'));});}
+   await this.run('delete',async()=>{const owner=this.owner(),r=await auth.deleteAccount();await auth.signOut().catch(()=>{});this.backups=null;if(!keep&&owner)this.ctx.clearAccountLocal(owner);this.ctx.toast(L(r?.login_deleted===false?'dataDeletedLoginKept':'accountDeleted'));});}
   return true;}
 }

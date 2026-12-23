@@ -1,6 +1,9 @@
 // Interface labels introduced by the design system: [English, Mongolian].
 // Older copy lives in i18n.js / platform-i18n.js and is reached through t().
 export const uiLabels={
+ transferDevice:['Use this device','Энэ төхөөрөмжийг идэвхжүүлэх'],
+ transferHelp:['Another device is active. Switching stops uploads there and keeps its local progress.','Өөр төхөөрөмж идэвхтэй байна. Шилжүүлбэл хуучин төхөөрөмжөөс синк хийхээ болино. Тэнд хадгалсан ахиц хэвээр үлдэнэ.'],
+ transferConfirm:['Switch sync to this device?','Синкийг энэ төхөөрөмж рүү шилжүүлэх үү?'],
  journal:['Your learning journal','Таны суралцах тэмдэглэл'],
  home:['Home','Нүүр'],vocabulary:['Vocabulary','Үгс'],review:['Review','Давтах'],practice:['Practice','Дадлага'],progress:['Progress','Ахиц'],
  more:['More','Бусад'],workspace:['Learn','Суралцах'],library:['Library','Сан'],menu:['Menu','Цэс'],

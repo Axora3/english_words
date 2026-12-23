@@ -21,6 +21,27 @@ function device(server,initial=fresh(),opts={}){const d={state:copy(initial),sto
 const user={id:'u1',email:'a@example.test'};
 const settle=()=>new Promise(r=>setTimeout(r,0));
 
+test('legacy device requires explicit owner consent and preserves the local copy',async()=>{
+ const server=fakeServer(),local=fresh();markLearned(local,'1',at);
+ const push=server.api.pushState;let transfers=0,attempts=0;
+ server.api.pushState=async(...args)=>{
+  attempts++;
+  if(!transfers)throw Object.assign(Error('device not active'),{code:'P0001'});
+  return push(...args);
+ };
+ server.api.transferDevice=async owner=>{assert.equal(owner,user.id);transfers++;};
+ const d=device(server,local);d.engine.setUser(user);await settle();
+ await d.engine.choose('use-device');
+ assert.equal(d.engine.snapshot().deviceBlocked,true);
+ await d.engine.syncNow();await d.engine.transferDevice('other');
+ assert.equal(attempts,1);assert.equal(transfers,0);assert.deepEqual(d.state,local);
+ await d.engine.transferDevice(user.id);
+ assert.equal(d.engine.snapshot().deviceBlocked,false);
+ assert.equal(d.status(),'needs-choice');
+ await d.engine.choose('use-device');
+ assert.equal(transfers,1);assert.equal(d.status(),'synced');assert.deepEqual(server.row.state,local);
+});
+
 test('first sign-in with local progress and an empty cloud asks before uploading, then verifies',async()=>{
  const server=fakeServer(),local=fresh();markLearned(local,'1',at);const d=device(server,local);
  d.engine.setUser(user);await d.engine.syncNow();

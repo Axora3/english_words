@@ -1,4 +1,4 @@
-import {baseWords} from './words.js';
+import {libraryWords as baseWords} from './words.js';
 export const normalizeWord=value=>String(value).normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
 export const newId=prefix=>`${prefix}-${globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}`;
 export const vocabulary=state=>[...baseWords,...(state.advanced?.customWords||[])];

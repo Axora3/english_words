@@ -37,9 +37,11 @@ import { validBackup } from './backup.js';
 import {words} from './words.js';
 import {translator} from './i18n.js';
 import {defaults,emptyState,dayKey,ensureDay,pruneNotified,schedule,nextWord,markLearned,dueWords,reviewWord,streak,validateSettings,rescheduleDay,makeTest,scoreTest,notificationEvents} from './core.js';
-const $=s=>document.querySelector(s), KEY='lexi-v1', UI_KEY='english-words-ui';
+const $=s=>document.querySelector(s), UI_KEY='english-words-ui';
+import {createAccountStorage} from './account-storage.js';
+const accounts=createAccountStorage({storage:localStorage,validate:validBackup});
 let state=emptyState(),storageFailed=false,recoveryRaw=null;
-try{const raw=localStorage.getItem(KEY);if(raw!==null){const saved=JSON.parse(raw);if(!validBackup(saved))throw Error('invalid');state={...emptyState(),...saved,settings:{...defaults,...saved.settings}};}}catch{storageFailed=true;try{recoveryRaw=localStorage.getItem(KEY);}catch{recoveryRaw='storage unavailable';}}
+try{const raw=accounts.raw();if(raw!==null){const saved=JSON.parse(raw);if(!validBackup(saved))throw Error('invalid');state={...emptyState(),...saved,settings:{...defaults,...saved.settings}};}}catch{storageFailed=true;try{recoveryRaw=accounts.raw();}catch{recoveryRaw='storage unavailable';}}
 migrateAdvanced(state);setCustomWords(state.advanced.customWords);
 state.designVersion=2;
 // Per-device interface conveniences (not learning data, never part of backups).
@@ -58,7 +60,7 @@ const locale=()=>state.settings.language==='mn'?'mn-MN':'en-US';
 const dateLabel=(v,options={month:'short',day:'numeric'})=>{const d=new Date(v);if(state.settings.language==='mn')return `${options.year?d.getFullYear()+' он, ':''}${options.weekday?(options.weekday==='long'?['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба']:['Ня','Да','Мя','Лх','Пү','Ба','Бя'])[d.getDay()]+', ':''}${d.getMonth()+1}-р сарын ${d.getDate()}`;return d.toLocaleDateString(locale(),options);};
 const timeLabel=v=>new Date(v).toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit',hour12:false});
 const today=()=>ensureDay(state,words);
-function persist({quiet=false,fromCloud=false}={}){if(recoveryRaw!==null){storageFailed=true;return;}const earned=quiet?[]:updateAchievements(state);try{localStorage.setItem(KEY,JSON.stringify(state));storageFailed=false;}catch{storageFailed=true;toast(t('storageError'),true);return;}if(!fromCloud)syncEngine?.markDirty(quiet);if(earned.length)announce(earned);}
+function persist({quiet=false,fromCloud=false}={}){if(recoveryRaw!==null){storageFailed=true;return;}const earned=quiet?[]:updateAchievements(state);try{accounts.save(state);storageFailed=false;}catch{storageFailed=true;toast(t('storageError'),true);return;}if(!fromCloud)syncEngine?.markDirty(quiet);if(earned.length)announce(earned);}
 /** Replaces the local document with one from the cloud (sync, restore). Validated by the caller. */
 function applyState(next,{dirty=false}={}){state={...emptyState(),...JSON.parse(JSON.stringify(next)),designVersion:2};migrateAdvanced(state);setCustomWords(state.advanced.customWords);reviewSession=null;reviewResult=null;result=null;recoveryRaw=null;persist({quiet:true,fromCloud:!dirty});if(!settingsDirty)render();}
 function resetLocal(){const fresh=emptyState();fresh.settings={...state.settings};fresh.designVersion=2;applyState(fresh,{dirty:false});}
@@ -230,7 +232,7 @@ document.addEventListener('input',e=>{if(e.target.name==='email'&&e.target.close
 document.addEventListener('change',async e=>{if(e.target.id==='device-voice'){voiceURI=e.target.value;saveUI({voiceURI});return;}if(e.target.name==='device-motion'){motionOff=e.target.checked;document.documentElement.dataset.motion=motionOff?'off':'system';saveUI({motionOff});return;}if(e.target.name==='theme'&&e.target.closest('#settings-form')){e.target.closest('.segmented').querySelectorAll('label').forEach(l=>l.classList.toggle('active',l.contains(e.target)));}if(platform.input(e.target))return;if(e.target.closest('#settings-form,#notification-form'))settingsDirty=true;if(e.target.id==='import'){try{const file=e.target.files[0];if(!file)return;if(file.size>5000000)throw Error();const data=JSON.parse(await file.text());if(!validBackup(data))throw Error();if(!confirm(t('importConfirm')))return;state={...emptyState(),...data,designVersion:2};migrateAdvanced(state);setCustomWords(state.advanced.customWords);recoveryRaw=null;reviewSession=null;reviewResult=null;result=null;settingsDirty=false;persist();render();toast(t('imported'));}catch{toast(t('importError'),true);}}});
 window.addEventListener('hashchange',()=>{const target=location.hash.slice(1);if(settingsDirty&&!confirm(t('unsaved'))){history.replaceState(null,'','#'+route);return;}settingsDirty=false;playback.stop();route=target.split('/')[0];if(route==='details')detailId=target.split('/')[1]||detailId;revealed=route==='details';search='';filter='all';reviewResult=null;closeNav();render();$('#main')?.focus({preventScroll:true});window.scrollTo(0,0);});
 window.addEventListener('beforeunload',e=>{if(settingsDirty){e.preventDefault();e.returnValue='';}});
-window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const data=JSON.parse(e.newValue);if(validBackup(data)){state={...emptyState(),...data,designVersion:2};migrateAdvanced(state);setCustomWords(state.advanced.customWords);if(!settingsDirty)render();}}catch{}});
+window.addEventListener('storage',e=>{if(e.key!==accounts.stateKey||!e.newValue)return;try{const data=JSON.parse(e.newValue);if(validBackup(data)){state={...emptyState(),...data,designVersion:2};migrateAdvanced(state);setCustomWords(state.advanced.customWords);if(!settingsDirty)render();}}catch{}});
 function downloadFile(data,name,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type}));const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 const platform=new PlatformUI({state:()=>state,t:()=>t,render,persist,toast,esc,dateLabel,speak,stopPlayback:()=>playback.stop(),stopPlaybackSource(source){if(playback.snapshot().source===source&&['playing','loading'].includes(playback.snapshot().status)){playback.stop();return true;}return false;},go,download:downloadFile,openWord(id){detailId=id;revealed=true;go('details/'+id);}});
 window.addEventListener('online',()=>{syncEngine?.syncNow();if(!settingsDirty)render();});window.addEventListener('offline',()=>{if(!settingsDirty)render();});
@@ -257,14 +259,25 @@ initPwa();onPwaChange(()=>{if(!settingsDirty)render();});
 // ---------- cloud account & sync (inactive unless the build has Supabase configuration) ----------
 let cloudEnabled=false,cloudStarted=false;
 const leaderboard=new LeaderboardUI({render:()=>{if(route==='leaderboard')render();},toast});
-const accountUI=new AccountUI({state:()=>state,t:()=>t,render:()=>{if(!settingsDirty)render();},toast,persist,applyState,resetLocal,download:downloadFile,dateLabel,timeLabel,sync:()=>syncEngine});
-const syncEngine=createSyncEngine({api:{fetchState:()=>data.fetchState(),pushState:(s,b)=>data.pushState(s,b,deviceId()),createBackup:(s,r,l)=>data.createBackup(s,r,l)},getState:()=>state,applyState:s=>applyState(s),validate:validBackup,onChange:snap=>{const el=document.querySelector('.sync-indicator');if(el){el.outerHTML=syncButton(snap);}if((route==='account'||route==='leaderboard')&&!document.activeElement?.matches?.('input,textarea')&&!settingsDirty)render();}});
+const accountUI=new AccountUI({state:()=>state,t:()=>t,render:()=>{if(!settingsDirty)render();},toast,persist,applyState,resetLocal,clearAccountLocal:id=>accounts.clear(id),download:downloadFile,dateLabel,timeLabel,sync:()=>syncEngine});
+const syncEngine=createSyncEngine({storage:accounts.syncStorage,api:{fetchState:id=>data.fetchState(id),pushState:(s,b,id)=>data.pushState(s,b,deviceId(),id),transferDevice:owner=>data.transferDevice(owner,deviceId()),createBackup:(s,r,l,id)=>data.createBackup(s,r,l,id)},getState:()=>state,applyState:s=>applyState(s),validate:validBackup,onChange:snap=>{const el=document.querySelector('.sync-indicator');if(el){el.outerHTML=syncButton(snap);}if((route==='account'||route==='leaderboard')&&!document.activeElement?.matches?.('input,textarea')&&!settingsDirty)render();}});
 function syncButton(snap=syncEngine.snapshot()){const s=snap.status,label=u(state,syncLabel[s]||'localOnlyState');return `<a class="icon-btn sync-indicator is-${s}" href="#account" aria-label="${esc(label)}" data-tooltip="${esc(label)}">${icon(syncIcon[s]||'cloud')}</a>`;}
 function syncView(){return syncButton();}
 function accountSummary(){if(!cloudEnabled)return `<section class="settings-group" id="set-account"><h2 class="group-title">${u(state,'account')}</h2><div class="group-body">${linkRow('#account',u(state,'localOnlyState'),{ic:'cloud-off',help:u(state,'cloudOff')})}</div></section>`;const snap=syncEngine.snapshot(),L=k=>u(state,k);return `<section class="settings-group" id="set-account"><h2 class="group-title">${L('account')}</h2><div class="group-body">${linkRow('#account',snap.user?esc(snap.user.email):L('guestTitle'),{ic:syncIcon[snap.status]||'cloud',help:snap.user?L(syncLabel[snap.status]||'synced'):L('signIn')+' · '+L('signUp'),meta:snap.user&&snap.lastSyncedAt?timeLabel(snap.lastSyncedAt):''})}</div></section>`;}
 function installSection(){const p=pwaState(),L=k=>u(state,k),steps=(title,items,ic)=>`<div class="install-steps"><h3>${icon(ic)}${title}</h3><ol>${items.map(k=>`<li>${L(k)}</li>`).join('')}</ol></div>`;
  return `<section class="settings-group" id="set-install"><h2 class="group-title">${L('installApp')}</h2><div class="group-body"><div class="setting-row"><span class="setting-icon">${icon(p.installed?'circle-check':'apps')}</span><span class="setting-copy"><strong>${L(p.installed?'installed':'installApp')}</strong><small>${L(p.installed?'installedHelp':'installHelp')}</small></span><span class="setting-control">${p.installed?badge(L('installed'),'tone-mint'):p.canPrompt?button(L('installNow'),{action:'pwa-install',size:'sm',ic:'download'}):''}</span></div>
   ${p.installed?'':`<div class="install-guide">${steps(L('iosTitle'),['ios1','ios2','ios3','ios4'],'device-mobile')}${steps(L('androidTitle'),['android1','android2'],'device-mobile')}${steps(L('desktopTitle'),['desktop1'],'device-desktop')}</div><p class="group-note">${icon('info-circle')}${L('iosNote')}</p>`}</div></section>`;}
+function selectAccount(user){
+ const id=user?.id||null;
+ if(accounts.userId!==id){
+  syncEngine.setUser(null);
+  accountUI.profile=null;accountUI.backups=null;accountUI.message=null;
+  settingsDirty=false;reviewSession=null;reviewResult=null;result=null;search='';
+  try{applyState(accounts.select(id));}
+  catch{state=emptyState();migrateAdvanced(state);setCustomWords([]);storageFailed=true;recoveryRaw=accounts.raw()||'storage unavailable';render();return;}
+ }
+ if(recoveryRaw===null)syncEngine.setUser(user);
+}
 async function startCloud(){
  if(cloudStarted)return;
  cloudStarted=true;
@@ -274,7 +287,7 @@ async function startCloud(){
    accountUI.recovery=true;
    if(route!=='account')go('account');
   }
-  syncEngine.setUser(session?.user||null);
+  selectAccount(session?.user||null);
   if(!settingsDirty)render();
   await auth.onChange((event,session)=>{
    if(session?.user&&session.user.id!==syncEngine.snapshot().user?.id)accountUI.recovery=false;
@@ -283,9 +296,9 @@ async function startCloud(){
     accountUI.recovery=false;
     accountUI.draftEmail='';
     accountUI.mode='signIn';
-    syncEngine.setUser(null);
+    selectAccount(null);
    }
-   else if(session?.user)syncEngine.setUser(session.user);
+   else if(session?.user)selectAccount(session.user);
    if(event==='SIGNED_IN'||event==='SIGNED_OUT'){accountUI.profile=null;accountUI.backups=null;accountUI.message=null;}
    if(!settingsDirty)render();
   });
@@ -298,7 +311,7 @@ cloudConfig().then(cfg=>{cloudEnabled=Boolean(cfg);if(!cfg)return;
  if(!settingsDirty)render();});
 window.addEventListener('hashchange',()=>{if(cloudEnabled&&location.hash.startsWith('#account'))startCloud();});
 setInterval(()=>{if(!document.hidden&&syncEngine.snapshot().user&&syncEngine.snapshot().dirty)syncEngine.syncNow();},120000);
-async function notifyTick(){const events=[...notificationEvents(state,today()),...advancedReminders(state)];if(!events.length||permission()!=='granted')return;for(const event of events){const deliver=async()=>{if(state.notified.includes(event.key))return;state.notified.push(event.key);persist();const title=`English Words · ${t(event.type==='learn'?'newWords':['goals','challenges'].includes(event.type)?'p.'+event.type:event.type)}`,options={body:t('notificationBody'),icon:'./icon.svg',tag:event.key,silent:!state.settings.sound,data:{url:`./#${event.type}`}};try{const reg=swRegistration();if(reg)await reg.showNotification(title,options);else new Notification(title,options);if(state.settings.vibration&&navigator.vibrate)navigator.vibrate([120,60,120]);}catch{toast(t('permissionHelp'),true);}};if(navigator.locks)await navigator.locks.request('lexi-notifications',async()=>{try{const fresh=JSON.parse(localStorage.getItem(KEY));if(fresh?.notified)state.notified=[...new Set([...state.notified,...fresh.notified])];}catch{}await deliver();});else await deliver();}}
+async function notifyTick(){const events=[...notificationEvents(state,today()),...advancedReminders(state)];if(!events.length||permission()!=='granted')return;for(const event of events){const deliver=async()=>{if(state.notified.includes(event.key))return;state.notified.push(event.key);persist();const title=`English Words · ${t(event.type==='learn'?'newWords':['goals','challenges'].includes(event.type)?'p.'+event.type:event.type)}`,options={body:t('notificationBody'),icon:'./icon.svg',tag:event.key,silent:!state.settings.sound,data:{url:`./#${event.type}`}};try{const reg=swRegistration();if(reg)await reg.showNotification(title,options);else new Notification(title,options);if(state.settings.vibration&&navigator.vibrate)navigator.vibrate([120,60,120]);}catch{toast(t('permissionHelp'),true);}};if(navigator.locks)await navigator.locks.request('lexi-notifications',async()=>{try{const fresh=JSON.parse(accounts.raw());if(fresh?.notified)state.notified=[...new Set([...state.notified,...fresh.notified])];}catch{}await deliver();});else await deliver();}}
 setInterval(()=>{if(dayKey()!==todayKey){todayKey=dayKey();ensureDay(state,words);pruneNotified(state);persist();render();}document.querySelectorAll('[data-until]').forEach(el=>{el.textContent=countdown(Number(el.dataset.until));if(Number(el.dataset.until)<=Date.now())render();});notifyTick();},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){ensureDay(state,words);if(!settingsDirty)render();notifyTick();}});
 const getUser=()=>syncEngine.snapshot().user?.id||null;

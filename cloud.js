@@ -31,6 +31,12 @@ const redirectTo=hash=>location.origin+location.pathname+(hash||'#account');
 function check({data,error}){if(error)throw Object.assign(Error(error.message||'Request failed'),{code:error.code||error.status||'error'});return data;}
 const need=async()=>{const c=await getClient();if(!c)throw Object.assign(Error('Cloud sync is not configured.'),{code:'not-configured'});return c;};
 
+async function learningRequest(expectedUser,query){
+ const c=await need(),session=check(await c.auth.getSession()).session;
+ if(!session||(expectedUser&&session.user.id!==expectedUser))throw Object.assign(Error('Account changed'),{code:'stale-account'});
+ return check(await query(c).setHeader('Authorization','Bearer '+session.access_token));
+}
+
 export const auth={
  consumeRecovery(userId){
   const requested=Boolean(userId&&recoveryOwner===userId);
@@ -50,11 +56,17 @@ export const auth={
 };
 
 export const data={
+ async transferDevice(owner,id){
+  if(!owner||!id)throw Error('Device storage unavailable');
+  const c=await need();
+  const result=check(await c.rpc('ew_transfer_device',{p_owner:owner,p_device_id:id}));
+  if(result?.active!==true)throw Error('Device transfer failed');
+ },
  async leaderboard(period){return check(await (await need()).rpc('ew_leaderboard',{p_period:period}));},
  async setLeaderboardProfile(enabled,name=null,avatar=null){return check(await (await need()).rpc('ew_set_leaderboard_profile',{p_enabled:enabled,p_name:name,p_avatar:avatar}));},
- async fetchState(){const r=check(await (await need()).from('ew_learning_states').select('state,revision,updated_at').maybeSingle());return r?{state:r.state,revision:Number(r.revision),updated_at:r.updated_at}:null;},
- async pushState(state,baseRevision,deviceId=null){const r=check(await (await need()).rpc('ew_push_learning_state',{p_state:state,p_base_revision:baseRevision,p_device_id:deviceId}));return {status:r.status,revision:r.revision===null?null:Number(r.revision),updated_at:r.updated_at};},
- async createBackup(state,reason='manual',label=null){const words=Object.keys(state?.learned||{}).length;check(await (await need()).from('ew_cloud_backups').insert({state,reason,label,words_learned:words}));},
+ async fetchState(expectedUser=null){const r=await learningRequest(expectedUser,c=>c.from('ew_learning_states').select('state,revision,updated_at').maybeSingle());return r?{state:r.state,revision:Number(r.revision),updated_at:r.updated_at}:null;},
+ async pushState(state,baseRevision,deviceId=null,expectedUser=null){const r=await learningRequest(expectedUser,c=>c.rpc('ew_push_learning_state',{p_state:state,p_base_revision:baseRevision,p_device_id:deviceId}));return {status:r.status,revision:r.revision===null?null:Number(r.revision),updated_at:r.updated_at};},
+ async createBackup(state,reason='manual',label=null,expectedUser=null){const words=Object.keys(state?.learned||{}).length;await learningRequest(expectedUser,c=>c.from('ew_cloud_backups').insert({state,reason,label,words_learned:words}));},
  async listBackups(){return check(await (await need()).from('ew_cloud_backups').select('id,label,reason,words_learned,created_at').order('created_at',{ascending:false}).limit(30));},
  async getBackup(id){return check(await (await need()).from('ew_cloud_backups').select('state').eq('id',id).single()).state;},
  async deleteBackup(id){check(await (await need()).from('ew_cloud_backups').delete().eq('id',id));},

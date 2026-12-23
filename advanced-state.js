@@ -1,4 +1,4 @@
-import {baseWords} from './words.js';
+import {libraryWords as baseWords} from './words.js';
 import {validWord,normalizeWord,newId} from './vocabulary.js';
 export const goalDefaults={dailyNew:5,dailyReview:10,dailyQuiz:1,weeklyWords:25,weeklyMinutes:60};
 export function migrateAdvanced(state){if(!state.advanced)state.advanced={version:1,customWords:[],collections:[],practice:[],writing:[],speaking:[],time:[],goals:{...goalDefaults,dailyNew:state.settings.dailyTarget},achievements:{},challenges:{},mistakes:[],searchHistory:[],recentWords:[],reminders:{challenge:false,weekly:false,grammar:false,challengeTime:'18:00',weeklyTime:'19:00',grammarTime:'10:00'}};compactTime(state.advanced);return state.advanced;}

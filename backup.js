@@ -1,5 +1,5 @@
 import { validateSettings } from './core.js';
-import { baseWords } from './words.js';
+import {libraryWords as baseWords} from './words.js';
 import { validAdvanced } from './advanced-state.js';
 import { validGrammar } from './grammar.js';
 
