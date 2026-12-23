@@ -1,3 +1,21 @@
+# 3.1 · тоглолтын шалгалт
+
+Локал Edge дээр multi.mjs ба connections.mjs дахин ажиллаж 12 + 6 шалгалт, 23 зураг, 0 хүлээгдээгүй JS/RPC алдаатай дууссан. Зургаан тусдаа context, бодит migration, синтетик хэрэглэгчийн role ашигласан. [Тоглолт](../../../audit31/battle/report.json), [сэргэлт](../../../audit31/battle/connections.json). Нэмээд [native PostgreSQL](CONCURRENCY_TEST_REPORT.md) дээр 12 backend, 7 бүлэг, 17 бодит lock wait туршсан. Өмнөх дан PGlite хязгаарлалт энэ хэсэгт арилсан.
+
+|Шийдэл|Шалгалт|
+|---|---|
+|1v1, opponent, friend, rematch|Зөвшөөрөл, урилга, татгалзах, block ба давтан invite Edge. SQL participant, disconnect, таймаут, тэнцээ, cancel, forfeit|
+|Ranked, casual, matchmaking|Зэрэгцээ queue, ready, answer, давхар answer, нэг удаагийн Elo. Casual Elo хадгална|
+|Private, group, team, study|3/5/10, 20/45/90 секунд, 2v2, 3v3, 3 хүний FFA, хамтын 2 тоглогч. Шинэ үг/дүрэм, суурь/ахисан шүүлтүүр, код хуулах. SQL 10 өөр ID, буруу topic, гишүүн бус хүсэлт шалгасан|
+|Conquest|Ижил нутаг руу зэрэг нэхэмжлэл, түгжээ, хуучин эзэн, давхар settlement, rollback, хамгаалалт. Шинэ capture эффект зөвхөн өмнөх тоглолтын ID таарсан, сервер win, captured=true, district ирсэн үед ажиллана. Тэнцээг ялагдал болгож үзүүлэхгүй|
+|Realtime|PostgreSQL logical stream, RLS, JS coalescing ба cleanup. Hosted WebSocket хүргэлт UNVERIFIED. Polling нөөц замтай|
+
+Өрөөний код хуваалцах боломж нь шууд friend inbox урилга биш. In-room rematch, багийн бүрэлдэхүүн сонголт, team conquest, удаан ачааллын туршилт үлдсэн. Тусдаа туршилтын серверийн Auth, шууд WebSocket-оор 1v1 урсгалыг давтахаас өмнө бүрэн баталгаатай гэж үзэхгүй.
+
+---
+
+## 3.0 архив
+
 # Multiplayer test report
 
 **Local integration passed. Live multiplayer verification pending.** This run exercised the application in up to six isolated Microsoft Edge contexts on one Windows machine. It used synthetic UUIDs and fresh in-memory PGlite databases with the repository migrations. No production users, hosted database, mail delivery or secrets were used.

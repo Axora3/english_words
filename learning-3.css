@@ -15,7 +15,17 @@
 .study-paper .btn span {min-width:0; overflow-wrap:anywhere;}
 .study-actions {display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
 .study-actions .input {width:auto;}
-.study-art {width:120px; margin:auto;}
+.study-art {display:flex;align-items:end;justify-content:center;width:min(100%,320px);margin:auto;}
+.study-art .recall-art {flex:1;min-width:0;border-radius:12px;}
+.study-art .mascot {max-width:110px;}
+.study-story {display:flex;align-items:center;gap:18px;padding-bottom:12px;color:var(--text);text-align:left;border-bottom:1px solid var(--line);font-weight:600;}
+.study-story .recall-art {width:clamp(72px,25%,112px);border-radius:10px;flex-shrink:0;}
+.study-story small {display:block;margin-top:4px;font-size:.875rem;font-weight:400;color:var(--text-2);}
+.study-story:hover {color:var(--accent);}
+.study-week {font-size:.9rem;width:100%;border-collapse:collapse;table-layout:fixed;}
+.study-week th,.study-week td {padding:10px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+.study-week th {font-weight:600;}
+.study-week th:last-child {width:32%;}
 .picture-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .picture-options button{padding:4px;border-radius:14px;border:2px solid var(--line);background:var(--surface);cursor:pointer}
 .picture-options button:disabled{opacity:.55;cursor:default}

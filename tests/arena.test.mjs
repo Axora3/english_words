@@ -328,3 +328,39 @@ test('a rolled-back ownership transfer leaves the active battle, stake and prior
   assert.equal(result.history[0].captured,true);
   assert.equal(result.rating,1000);
 });
+
+test('arena refresh rows are read-only, owner scoped and contain no game data',async()=>{
+  await snapshot(alice);
+  await db.query('insert into public.ew_arena_refresh(user_id) values($1) on conflict do nothing',[alice]);
+  const row=await as(alice,'select to_jsonb(r) result from public.ew_arena_refresh r');
+  assert.deepEqual(Object.keys(row).sort(),['id','revision','user_id']);
+  assert.equal(row.user_id,alice);
+  assert.equal(await as(bob,'select count(*)::int result from public.ew_arena_refresh where user_id=$1',[alice]),0);
+  await assert.rejects(as(null,'select * from public.ew_arena_refresh'),/permission denied/);
+  await assert.rejects(as(alice,'update public.ew_arena_refresh set revision=0'),/permission denied/);
+});
+
+test('weekly count is the caller’s actual settled matches in a bounded time range',async()=>{
+  const sql="select ew_weekly_battles(now()-interval '1 day',now()+interval '1 day') result";
+  const code=(await snapshot(alice)).code;
+  const expected=await db.query("select count(*)::int n from ew_arena.matches where status='finished' and $1 in (a,b) and finished_at>=now()-interval '1 day' and finished_at<now()+interval '1 day'",[code]);
+  assert.equal(await as(alice,sql),expected.rows[0].n);
+  await assert.rejects(as(null,sql),/permission denied/);
+  await assert.rejects(as(alice,"select ew_weekly_battles(now(),now()+interval '9 days')"),/invalid weekly period/);
+});
+
+test('private room deck respects difficulty and subject without exposing answers',async()=>{
+  const id='00000000-0000-4000-8000-000000000055';
+  await db.query('insert into auth.users(id) values($1)',[id]);
+  const create=topic=>as(id,"select public.ew_room('create',null,$1) result",[JSON.stringify({topic,difficulty:'advanced',title:'Practice',mode:'study',count:10,seconds:45})]);
+  await assert.rejects(create('other'),/invalid room selection/);
+  for(const topic of ['words','grammar']){
+   const room=await create(topic);
+   assert.equal(room.topic,topic);
+   assert.equal(room.difficulty,'advanced');
+   assert.equal(room.question,null);
+   const deck=await db.query('select q.id from ew_arena.rooms r join ew_arena.questions q on q.id=any(r.deck) where r.code=$1 and q.topic=$2 and q.difficulty=$3',[room.code,topic,'advanced']);
+   assert.equal(deck.rows.length,10);
+   await assert.rejects(as(bob,"select public.ew_room('state',$1)",[room.code]),/unavailable|member/);
+  }
+});

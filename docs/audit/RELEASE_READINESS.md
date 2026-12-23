@@ -1,3 +1,35 @@
+# 3.1 · NOT READY
+
+Доорх 3.0 шалгуурыг өөрчлөлгүй хэрэглэв. 80 оноо нь локал regression ба интеграцийн сайн нотолгоо, 100 нь зорилтот орчны хаагдсан gate. 3.1-д 15 verified + 49 partial × 0.5 = 39.5/70 буюу 56.4%. Энэ нь бүтээгдэхүүн дууссан хувь биш.
+
+|Чиглэл|3.0|3.1|Үндэслэл|
+|---|---:|---:|---|
+|Feature completeness|53|56|15/49/4/2, матриц|
+|UI/UX|60|60|248 дэлгэц, шинэ дүрслэл, 3 concept дутуу|
+|Learning experience|80|80|29 Edge, hosted ба биет дуу үлдсэн|
+|Mascot and animation|60|60|Шагнал ба settlement холбосон, гар хяналт дутуу|
+|Multiplayer|80|80|18 browser ба PostgreSQL. Live JWT үлдсэн|
+|Conquest|80|80|Зэрэгцээ шилжүүлэг ба rollback. Team conquest дутуу|
+|Economy|60|80|8 SQL тест, 4 Edge шалгалт, зэрэгцээ худалдан авалт|
+|Database|80|80|9 migration, 12 backend. Hosted restore үлдсэн|
+|Security|60|80|Role, refresh ACL, давхардал, native lock, dependency scan. Hosted үлдсэн|
+|Privacy|60|60|Shared-device болон live profile шалгаагүй|
+|Accessibility|60|60|Axe, Lighthouse. Screen reader үлдсэн|
+|Performance|60|60|94 Brotli, Lighthouse LCP 2.69, INP UNVERIFIED|
+|Mobile|60|60|WebKit smoke, физик төхөөрөмж үлдсэн|
+|PWA|80|80|5 browser smoke. Бодит install үлдсэн|
+|Code quality|60|60|Build ба regression тэнцсэн. Бүрэн lint, typecheck дутуу|
+|Automated testing|80|80|150 тест, 7 native бүлэг, hosted E2E дутуу|
+|Deployment readiness|40|40|Main хамгаалалт, hosting, сэргээх туршилт үлдсэн|
+
+## Гаргах нөхцөл
+
+Локал RLS, XP validation, multiplayer, conquest concurrency, core learning, build, regression, blocker бүртгэл PASS. Бүх critical/high эрсдэлийг production дээр хаасан эсэх, hosted Auth, shared-device data loss protection, hosted subscriber эрх, required physical devices UNVERIFIED. Эдгээрийн аль нэг нээлттэй үед нийлбэр оноогоор шийдвэр солихгүй.
+
+---
+
+## 3.0 архив
+
 # Production readiness — NOT READY
 
 Оноо нь чанарын үнэлгээний шатлал. Хувийн магадлал биш. Бүрэлдэхүүн тус бүрд хамгийн өндөр нотлогдсон шатыг авна. 0 нь нотолгоогүй, 20 нь эх эсвэл UI, 40 нь хэсэгчилсэн функционал тест, 60 нь хэд хэдэн дотоод тест эсвэл хэмжилттэй ч чухал зөрүүтэй, 80 нь холбогдох давтан тест болон browser эсвэл интеграцийн нотолгоотой, үндсэн дотоод урсгал тэнцсэн. 100 нь зорилтот орчинд үлдсэн gate бүхэлдээ хаагдсан. Feature completeness-ийг тусад нь 10 батлагдсан + 54 хэсэгчилсэн × 0.5, бусад 0, нийт 70-д хуваан тоймлов.

@@ -39,3 +39,30 @@ test('winter badge spans New Year and certificates use actual milestone dates',(
  learned.last={learnedAt:5};
  assert.deepEqual(milestones({learned}),[{n:5,at:5}]);
 });
+
+import {grammarMilestones,weekBounds,battleTotals} from '../weekly.js';
+import {lessons} from '../grammar-data.js';
+
+test('level certificates require every real lesson and show the final earned date',()=>{
+ const state=emptyState(),completed={};
+ state.grammar={completed};
+ const level=lessons.filter(l=>l.level==='A1');
+ assert.ok(level.length>0);
+ level.forEach((lesson,i)=>completed[lesson.id]={at:monday+i});
+ const finish=monday+level.length-1;
+ assert.deepEqual(grammarMilestones(state,finish-1),[]);
+ assert.deepEqual(grammarMilestones(state,finish),[{n:level.length,level:'A1',at:finish}]);
+ delete completed[level[0].id];completed['another']={at:monday};
+ assert.deepEqual(grammarMilestones(state,finish),[]);
+});
+test('weekly battle totals use disjoint server windows across a DST change and do not invent missing figures',async()=>{
+ const at=Date.parse('2026-03-04T12:00Z');
+ const [past,start,end]=weekBounds(at,'America/New_York');
+ assert.equal(start,'2026-03-02T05:00:00.000Z');
+ assert.equal(end,'2026-03-09T04:00:00.000Z');
+ const calls=[];
+ const client={rpc:async(name,args)=>{calls.push([name,args]);return {data:calls.length};}};
+ assert.deepEqual(await battleTotals(client,at,'America/New_York'),[1,2]);
+ assert.deepEqual(calls,[['ew_weekly_battles',{p_start:past,p_end:start}],['ew_weekly_battles',{p_start:start,p_end:end}]]);
+ await assert.rejects(battleTotals({rpc:async()=>({data:null})},at,zone),/unavailable/);
+});

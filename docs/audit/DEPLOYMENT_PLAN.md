@@ -1,3 +1,19 @@
+# 3.1 · гаргалтыг түр хойшлуулсан
+
+**PR draft** — Complete verified practice, account inventory, arena updates and learning flows
+
+feat/supabase-pwa → main. Extend the existing application with server-validated practice, private purchases and equipment, participant refresh signals and configurable room decks. Improve registration and recovery, learning plans, illustrated stories and offline production delivery. Native PostgreSQL and browser regressions pass locally. Hosted identity, subscriber authorization, real devices and recovery drills remain required.
+
+- [ ] Public GitHub API-д Axora3/english_words нь public, main protected=false, main-д үйлчлэх branch rules 0. GitHub CLI-д эрх батлагдаагүй. [GitHub-ийн тайлбар](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)-аар public repository-д Free дээр хамгаалалт боломжтой. Бодит plan ба хэрэглэгчийн admin эрх UNVERIFIED. PR, required review, шаардлагатай CI, force push ба deletion хоригийг эзэмшигч тохируулна.
+- [ ] Шинэ staging, тусгаарлагдсан өгөгдөл, snapshot ба restore. Өмнөх 6 migration дээр 20261223000100_economy, 20261223000200_arena_refresh, 20261223000300_room_topics гэсэн дарааллаар нэмнэ. Өмнөх client-ийн RPC дуудагдаж буйг шалгана.
+- [ ] npm ci, npm test, node tests/native-postgres.mjs (тусдаа dependency-г [энд](CONCURRENCY_TEST_REPORT.md) үзнэ), npm run build, npm audit, нууцын scan. dist-ийг дангаар нь ашиглана. Үйлдвэрлэлийн runtime нь Node dev серверээс тусдаа. Хост .br дэмжвэл Accept-Encoding шалгаж Content-Encoding: br, Vary: Accept-Encoding, эх файлын MIME-ийг тааруулна. Энгийн client-д шахаагүй файлыг өгнө.
+- [ ] Hosted Auth, хэрэглэгч тусгаарлалт, Realtime, сэргээх дасгал, хоёр төхөөрөмж, принтер/гэрчилгээ, notification, AI consent шалгана. Дутуу scope-ийг эзэмшигчтэй шийднэ.
+- [ ] Тусдаа зөвшөөрөл хүртэл push, PR, main merge, deployment хийхгүй. Одоогийн build cloud тохируулгагүй.
+
+---
+
+## 3.0 архив
+
 # Гаргалтын төлөвлөгөө
 
 ## PR төсөл

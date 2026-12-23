@@ -130,3 +130,50 @@ test('development assistant checks origin and provider without exposing credenti
  assert.deepEqual(await status(local,{task:'conversation',provider:'Demo',consent:false}),[400,{}]);
  assert.deepEqual(await status(local,{task:'conversation',provider:'Another'}),[409,{}]);
 });
+
+import {studyWeek,extension} from '../learning-3.js';
+import {memoryScene,storyArt} from '../visual-memory.js';
+
+test('advanced placement is optional and cannot bypass the basic assessment',()=>{
+ const base=assessment.map(q=>q.answer),extra=extension.map(q=>q.answer);
+ assert.equal(placementResult(base).level,'B1');
+ assert.equal(placementResult([],extra).level,'A1');
+ assert.equal(placementResult(base,extra).level,'C1');
+ extra[3]='wrong';assert.equal(placementResult(base,extra).level,'B2');
+ extra[0]=extra[1]='wrong';assert.equal(placementResult(base,extra).level,'B1');
+});
+test('adaptive schedule respects focus, available time, due dates and remaining vocabulary',()=>{
+ const state=emptyState(), now=new Date(2026,4,4,11);
+ migrateAdvanced(state);
+ state.learned['1']={stage:2,dueAt:+now-1,learnedAt:+now-100};
+ state.learned['2']={stage:2,dueAt:+now+86400000,learnedAt:+now-100};
+ state.reviews=[{id:'2',correct:false,at:1},{id:'2',correct:true,at:2}];
+ const queue=smartQueue(state,baseWords,+now);
+ assert.ok(queue.find(row=>row.word.id==='2').reasons.includes('uncertain'));
+ const schedule=studyWeek(state,baseWords.slice(0,5),15,'conversation',now);
+ assert.equal(schedule.length,7);
+ assert.deepEqual(schedule.map(d=>d.due),[1,1,0,0,0,0,0]);
+ assert.equal(schedule.reduce((n,d)=>n+d.count,0),3);
+ for(const [focus,id] of [['reading','story'],['exam','grammar'],['conversation','speaking']]){
+  const plan=dailyPlan(state,baseWords,5,now,focus);
+  assert.equal(plan[0].id,id);
+  assert.ok(plan.reduce((n,x)=>n+x.duration,0)<=5);
+ }
+});
+test('all original words and story covers have distinct illustrations',()=>{
+ const art=baseWords.map(word=>memoryScene(word)[2]);
+ assert.equal(new Set(art).size,baseWords.length);
+ assert.equal(new Set(stories.map((_,i)=>storyArt(i))).size,stories.length);
+ assert.equal(memoryScene({id:'custom',word:'achieve'}),null);
+});
+test('synonyms, antonyms and spelling questions use the lesson vocabulary',()=>{
+ for(const mode of ['synonym','antonym']){
+  const q=gameQuestion(baseWords,mode);
+  const candidates=q.word[mode+'s'];
+  assert.equal(q.options.length,4);
+  assert.deepEqual(q.options.filter(answer=>candidates.includes(answer)),[q.expected]);
+ }
+ const q=gameQuestion(baseWords,'spelling');
+ assert.equal(q.cue,q.word.translation);
+ assert.equal(q.expected,q.word.word);
+});

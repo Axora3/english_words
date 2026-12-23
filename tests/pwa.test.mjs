@@ -81,7 +81,7 @@ test('public cloud config accepts only the URL and anon/publishable key, never s
 test('index.html declares the manifest, iOS meta, icons and a CSP that only allows Supabase as an external origin',async()=>{
  const html=await readFile(new URL('index.html',root),'utf8');
  for(const s of ['rel="manifest"','apple-touch-icon','apple-mobile-web-app-capable','viewport-fit=cover','theme-color'])assert.ok(html.includes(s),s);
- const csp=html.match(/Content-Security-Policy" content="([^"]+)"/)[1];assert.match(csp,/script-src 'self';/);assert.match(csp,/connect-src 'self' https:\/\/\*\.supabase\.co;/);assert.doesNotMatch(csp,/unsafe-eval/);
+ const csp=html.match(/Content-Security-Policy" content="([^"]+)"/)[1];assert.match(csp,/script-src 'self';/);assert.match(csp,/connect-src 'self' https:\/\/\*\.supabase\.co wss:\/\/\*\.supabase\.co;/);assert.doesNotMatch(csp,/unsafe-eval/);
 });
 test('committed cloud-config.json is used only when its key is filled, and never with a secret key',async()=>{
  const {mkdtemp,writeFile}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');

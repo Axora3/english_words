@@ -55,6 +55,53 @@ const scenes = {
  ]
 };
 
+// Small original pictograms use a consistent palette for story covers and recall.
+const vignette = (mn,en,content) => [mn,en,`<ellipse cx="112" cy="121" rx="86" ry="10" fill="#cbdca8"/><g fill="#ffd170" stroke="#375637" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${content}</g>`];
+const star = '<path d="m112 23 13 29 32 3-24 23 6 32-27-16-27 16 6-32-24-23 32-3Z"/>';
+const heart = '<path fill="#f39262" d="M112 104C43 70 83 17 112 51c29-34 69 19 0 53Z"/>';
+const leaf = '<path fill="#90bf64" d="M112 90Q66 85 69 48q48 1 43 42 1-46 46-50 4 37-46 50v29"/>';
+const book = '<path fill="#fff7da" d="M112 53Q80 34 43 44v67q34-10 69 5 36-15 69-5V44q-37-10-69 9v63"/>';
+const mountain = '<path fill="#91ba83" d="m25 117 52-71 16 17 28-40 76 94Z"/><path fill="#fffbde" d="m94 62 27-39 30 39-20-8-10 9-13-8Z"/>';
+const flag = '<path fill="#f39352" d="M121 23V6h36l-6 7 6 7h-36"/>';
+const extraScenes={
+ achieve:vignette('Оргилд туг хатгаснаа санаарай.','Imagine planting a flag at the summit.',mountain+flag),
+ grateful:vignette('Талархлын захидал дотроос зүрх гарч ирнэ.','Imagine a heart rising out of a thank-you note.',heart+'<path fill="#fff6db" d="M52 66h120v53H52Zm0 0 60 33 60-33"/>'),
+ breathe:vignette('Салхинд навч хөдлөхийг хараад амьсгал аваарай.','Breathe in as the breeze stirs the leaves.',leaf+'<path fill="none" d="M25 30h69q17-12-2-17M28 42h32m100 32h32q9 13-6 15"/>'),
+ courage:vignette('Зүрхэн дотроо бамбай мэт зоригийг төсөөл.','Picture a shield protecting a brave heart.','<path fill="#85b297" d="M112 17q23 12 59 12 6 72-59 96-65-24-59-96 36 0 59-12Z"/>'+heart),
+ gentle:vignette('Нарийн өд зөөлөн газардаж байна.','Imagine a feather floating gently to the ground.','<path fill="#fff7dc" d="m59 121 73-79M74 105q-13-68 79-85 17 49-15 64l-13-2 3 9q-13 15-54 14Z"/><path d="m74 105 58-63"/>'),
+ improve:vignette('Шат ахих бүрд чадвар чинь сайжирна.','See your skill rising a step at a time.','<path fill="#a7ca6d" d="M39 117V92h45V69h46V47h48v70Z"/><path fill="none" d="M44 72 134 21m-26-2 26 2-6 22"/>'),
+ opportunity:vignette('Шинэ боломж нээгдсэн хаалгаар гэрэлтэнэ.','An open door reveals a sunny path.','<path fill="#fff5c0" d="M70 119V19h84v100Z"/><circle cx="126" cy="51" r="16"/><path fill="#7eb78b" d="M70 119V19l39 13v97Z"/><circle cx="97" cy="78" r="3"/>'),
+ purpose:vignette('Зорилгоо байны голд онож байна гэж сана.','Picture aiming at the centre of a target.','<circle fill="#fff9e3" cx="105" cy="72" r="50"/><circle fill="#f7a873" cx="105" cy="72" r="32"/><circle cx="105" cy="72" r="12"/><path d="m105 72 61-54m-19 16 4-19 16-6-1 11 13 1-12 14Z"/>'),
+ wonder:vignette('Шөнийн оддыг гайхан ширтээрэй.','Look up in wonder as the stars appear.',star+'<path fill="none" d="M42 28v22m-11-11h22m126 40v20m-10-10h20M162 22v14m-7-7h14"/>'),
+ abundant:vignette('Сагс дүүрэн ургац төсөөлөөрэй.','Picture a basket overflowing with fruit.','<g fill="#f28c50"><circle cx="72" cy="55" r="23"/><circle cx="108" cy="40" r="25"/><circle cx="151" cy="56" r="24"/><circle cx="104" cy="67" r="21"/></g><path d="M41 69h142l-17 48H58Zm34 2 7 44m30-44v44m36-44-7 44"/>'),
+ essential:vignette('Ургамалд ганц дусал ус ч амин чухал.','Picture a drop of water vital to a seedling.',leaf+'<path fill="#75bfda" d="M112 11q-26 32 0 35 26-3 0-35Z"/>'),
+ kindness:vignette('Сайхан сэтгэлээр бэлэг барина.','Picture a gift wrapped with kindness.',heart+'<path fill="#f6c35b" d="M54 65h116v54H54Zm0 17h116M112 65v54"/>'),
+ adapt:vignette('Чулууг тойрон ургасан ургамал орчиндоо дасан зохицно.','A plant adapts by bending around a stone.','<path fill="#a5b1a5" d="m38 116 15-43 41-7 31 49Z"/><path fill="#8fbc5a" d="M147 116q5-46-42-62-43 1-44-36 42-2 44 36 8-39 51-30-6 36-51 30"/>'),
+ vivid:vignette('Борооны дараах тод солонгыг сана.','Remember the vivid colours of a rainbow.','<path fill="#ee845a" d="M29 112a83 83 0 0 1 166 0Z"/><path d="M48 112a64 64 0 0 1 128 0Z"/><path fill="#76b19d" d="M67 112a45 45 0 0 1 90 0Z"/><path fill="#e6efd5" d="M86 112a26 26 0 0 1 52 0Z"/>'),
+ wisdom:vignette('Уншсан ном бүрийн мэргэн санааг гэрэл мэт төсөөл.','A bright idea lights up the pages of a book.',book+'<circle cx="112" cy="40" r="24"/><path d="M103 64v12h18V64M74 23l-9-8m84 8 9-8"/>'),
+ begin:vignette('Шинэ өглөөний нар мандлаа.','A new day begins as the sun rises.','<circle cx="112" cy="78" r="40"/><path fill="#8ab482" d="M22 119V76q30-19 92 9 48-24 88-11v45Z"/><path d="M112 12v11m54 8-10 10m-98-10 10 10"/>'),
+ friend:vignette('Хоёр найз зэрэгцэн зогсоно.','Picture two friends standing side by side.','<circle cx="74" cy="52" r="30"/><circle fill="#94c57d" cx="150" cy="52" r="30"/><path d="M39 118q35-73 73 0Z"/><path fill="#94c57d" d="M112 118q35-73 73 0Z"/><path fill="none" d="M64 57q10 11 20 0m56 0q10 11 20 0"/>'),
+ learn:vignette('Номын хуудас дээр анхны үсгээ бичээрэй.','Picture learning the first letters in an open book.',book+'<path fill="none" d="m64 90 14-32 13 32m-21-10h15m73-14q-29-19-29 10t29 9"/>'),
+ meticulous:vignette('Тэмдэглэл бүрийг нэгбүрчлэн шалгана.','Check every item on the list carefully.','<rect x="69" y="20" width="86" height="99" rx="7" fill="#fff9dc"/><path fill="none" d="m82 43 5 5 11-12m-16 32 5 5 11-12m-16 32 5 5 11-12M111 44h29m-29 25h29m-29 25h29"/>'),
+ perseverance:vignette('Оргил хүртэл зогсолтгүй өгсөх урт замыг хар.','Trace a winding trail all the way to the top.',mountain+'<path fill="none" stroke="#fff9cb" stroke-width="6" d="M78 115q110-11 41-22t3-31"/>')
+};
+Object.assign(scenes,extraScenes);
+
+const covers=[
+ '<rect x="49" y="20" width="126" height="96" fill="#9bd3e5"/><circle cx="140" cy="50" r="18"/><path fill="none" d="M64 50q11-9 20 0 8-9 17 0M112 20v96M49 70h126"/>',
+ '<rect x="37" y="39" width="150" height="66" rx="14"/><path fill="#fff9cc" d="M47 51h130v28H47ZM77 51v28m31-28v28m34-28v28"/><circle cx="66" cy="109" r="12" fill="#82978d"/><circle cx="157" cy="109" r="12" fill="#82978d"/>',
+ '<path d="M31 56h56v37q-24 38-56 0ZM87 62q36 0 0 25"/><path fill="#8bc9dd" d="M119 56h56v37q-24 38-56 0ZM175 62q36 0 0 25"/><path d="M60 40q-13-9 0-19m86 19q-13-9 0-19" fill="none"/>',
+ '<path fill="#fffbe1" d="M32 116h160L151 65l-39 51-40-51Zm40-51h79L112 19Z"/>',
+ '<path fill="#fffae5" d="M65 117q-13-46 15-70L70 18h84l-11 29q31 39 15 70Z"/><path d="M80 47h63m-30 54V61m0 32-17-15m17 4 16-14"/>',
+ leaf,
+ '<path fill="#96c064" d="M50 119 63 51h98l13 68ZM85 51q28-68 54 0" /><circle cx="112" cy="85" r="20" fill="#f7904e"/>',
+ mountain+'<path fill="#8dc8df" d="M20 117q5-28 80-16t99-8v26Z"/>',
+ '<path fill="#8dc8df" d="M29 102q44-17 83 0t83 0v18H29Z"/><path fill="#ff994d" d="M28 82Q111-36 196 82l-12 8Q110-9 40 90Z"/>'
+];
+export function storyArt(index){
+ return sceneImage(vignette('','',covers[index]||book));
+}
+
 export function memoryScene(word) {
  return word && baseWords.some(entry => entry.id === word.id && entry.word === word.word) ? scenes[word.word] : null;
 }

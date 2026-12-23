@@ -63,7 +63,7 @@ function persist({quiet=false,fromCloud=false}={}){if(recoveryRaw!==null){storag
 function applyState(next,{dirty=false}={}){state={...emptyState(),...JSON.parse(JSON.stringify(next)),designVersion:2};migrateAdvanced(state);setCustomWords(state.advanced.customWords);reviewSession=null;reviewResult=null;result=null;recoveryRaw=null;persist({quiet:true,fromCloud:!dirty});if(!settingsDirty)render();}
 function resetLocal(){const fresh=emptyState();fresh.settings={...state.settings};fresh.designVersion=2;applyState(fresh,{dirty:false});}
 function deviceId(){try{const ui=JSON.parse(localStorage.getItem(UI_KEY)||'{}');if(ui.deviceId)return ui.deviceId;const id=(crypto.randomUUID?.()||String(Date.now())).slice(0,36);saveUI({deviceId:id});return id;}catch{return null;}}
-function announce(earned){const b=earned[0];setTimeout(()=>toast(`${u(state,'achievementUnlocked')}: ${b.target} · ${t('p.'+b.category)}${earned.length>1?` (+${earned.length-1})`:''}`,false,'trophy'),60);}
+function announce(earned){const b=earned[0];queueMicrotask(()=>rabbitUI.event('LESSON_COMPLETED'));setTimeout(()=>toast(`${u(state,'achievementUnlocked')}: ${b.target} · ${t('p.'+b.category)}${earned.length>1?` (+${earned.length-1})`:''}`,false,'trophy'),60);}
 function toast(message,error=false,ic=''){const e=$('#toast');e.innerHTML=`${icon(ic||(error?'alert-circle':'circle-check'))}<span>${esc(message)}</span>`;e.className='show'+(error?' error':'');clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.className='',error?12000:4000);}
 function go(name){if(settingsDirty&&!confirm(t('unsaved')))return;settingsDirty=false;if(location.hash==='#'+name){route=name.split('/')[0];render();}else location.hash=name;}
 function ctx(){return {state,t,byId,words,revealed,voiceResult,platform,timeLabel,dateLabel,countdown,today,reviewSession,reviewResult,result,search,filter,detailId};}
@@ -270,11 +270,21 @@ async function startCloud(){
  cloudStarted=true;
  try{
   const session=await auth.session();
+  if(auth.consumeRecovery?.(session?.user?.id)){
+   accountUI.recovery=true;
+   if(route!=='account')go('account');
+  }
   syncEngine.setUser(session?.user||null);
   if(!settingsDirty)render();
   await auth.onChange((event,session)=>{
-   if(event==='PASSWORD_RECOVERY'){accountUI.recovery=true;if(route!=='account')go('account');}
-   if(event==='SIGNED_OUT')syncEngine.setUser(null);
+   if(session?.user&&session.user.id!==syncEngine.snapshot().user?.id)accountUI.recovery=false;
+   if(event==='PASSWORD_RECOVERY'){auth.consumeRecovery?.(session?.user?.id);accountUI.recovery=true;if(route!=='account')go('account');}
+   if(event==='SIGNED_OUT'){
+    accountUI.recovery=false;
+    accountUI.draftEmail='';
+    accountUI.mode='signIn';
+    syncEngine.setUser(null);
+   }
    else if(session?.user)syncEngine.setUser(session.user);
    if(event==='SIGNED_IN'||event==='SIGNED_OUT'){accountUI.profile=null;accountUI.backups=null;accountUI.message=null;}
    if(!settingsDirty)render();

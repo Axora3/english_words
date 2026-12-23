@@ -1,5 +1,6 @@
 import {button, esc, linkRow, notice, progressBar} from './ui.js';
 import {mascot} from './mascot.js';
+import {watchArena,settlement} from './arena-live.js';
 import {getClient} from './cloud.js';
 import {landscape} from './rabbit-world-art.js';
 
@@ -32,7 +33,21 @@ export function createCommunity({getUser,language,toast,react,render}) {
    else sessionStorage.removeItem(roomKey());
   }catch{/* Private browsing may disable storage. */}
  }
+ let unsubscribe=null,live=false,confirmedCapture=null;
+ function disconnect(){
+  unsubscribe?.();unsubscribe=null;live=false;
+ }
+ function connect(client){
+  if(unsubscribe||!client?.channel)return;
+  try{
+   unsubscribe=watchArena(client,owner,()=>{
+    if(document.hidden||waiting||!navigator.onLine||owner!==getUser())return;
+    void request(isRoom()&&room?'room-state':'state');
+   },connected=>{live=connected;schedule();});
+  }catch{disconnect();}
+ }
  function reset(){
+  disconnect();
   clearTimeout(timer);
   sequence++;
   waiting=false;
@@ -44,6 +59,7 @@ export function createCommunity({getUser,language,toast,react,render}) {
   if(user!==owner||!navigator.onLine){reset();owner=user;}
   const entering=route!==next;
   if(entering){
+   if(!communityRoutes.includes(next))disconnect();
    clearTimeout(timer);
    sequence++;
    waiting=false;
@@ -64,7 +80,7 @@ export function createCommunity({getUser,language,toast,react,render}) {
   timer=setTimeout(()=>{
    if(document.hidden){schedule();return;}
    void request(isRoom()?'room-state':'state');
-  },snapshot?.match||snapshot?.queue||isRoom()?2000:6000);
+  },live?(snapshot?.match||isRoom()?4000:12000):snapshot?.match||snapshot?.queue||isRoom()?2000:6000);
  }
  function patch(){
   const el=document.getElementById('arena-live');
@@ -96,6 +112,7 @@ export function createCommunity({getUser,language,toast,react,render}) {
   try{
    const client=await getClient();
    if(serial!==sequence||owner!==getUser())return;
+   connect(client);
    const forRoom=name.startsWith('room-');
    if(name==='state'&&route==='leagues')value=board;
    const args=forRoom?{p_action:name.slice(5),p_code:fields.code||room?.code||null,p_data:fields}:
@@ -108,7 +125,10 @@ export function createCommunity({getUser,language,toast,react,render}) {
    if(forRoom){rememberRoom(data);roomClosed=false;}
    else {
     if(!snapshot?.match&&data.match)react('BATTLE_STARTED');
-    if(snapshot?.match&&data.history[0]?.id===snapshot.match.id)react(data.history[0].result==='win'?'BATTLE_WON':'BATTLE_LOST');
+    const outcome=settlement(snapshot?.match,data);
+    if(outcome)react(outcome==='loss'?'BATTLE_LOST':'BATTLE_WON');
+    if(outcome==='capture')confirmedCapture=data.history[0].id;
+    if(outcome==='capture')toast(l('Нутаг эзэллээ','Territory captured')+' · '+landName(data.history[0].district),false,'flag');
     if(poll&&snapshot?.lookup&&Date.now()<snapshot.lookupUntil){
      data.lookup=snapshot.lookup;
      data.lookupUntil=snapshot.lookupUntil;
@@ -123,6 +143,10 @@ export function createCommunity({getUser,language,toast,react,render}) {
    }
    if(!poll&&['invite','challenge'].includes(name)&&route!=='arena')location.hash='arena';
    patch();
+   if(!forRoom&&snapshot?.history[0]?.captured&&confirmedCapture===snapshot.history[0].id){
+    document.querySelector('#arena-live .land-outcome')?.classList.add('capture-arrival');
+    confirmedCapture=null;
+   }
   }catch(reason){
    if(serial!==sequence)return;
    if(name==='room-state'&&reason.message==='unavailable'){
@@ -157,6 +181,13 @@ export function createCommunity({getUser,language,toast,react,render}) {
   const el=event.target.closest('[data-community]');
   if(!el)return;
   const {community:name,value}=el.dataset;
+  if(name==='copy-room'){
+   if(!room||room.code!==value)return;
+   const fallback=()=>toast(l('Өрөөний код','Room code')+' · '+value);
+   if(!navigator.clipboard?.writeText)return fallback();
+   navigator.clipboard.writeText(value).then(()=>toast(l('Код хууллаа','Code copied')),fallback);
+   return;
+  }
   if(name==='board'){
    board=value;
    sequence++;
@@ -247,12 +278,20 @@ export function createCommunity({getUser,language,toast,react,render}) {
   const ranking=snapshot?box(l('Чансаа','Rankings'),'<div class="arena-actions">'+tabs+'</div>'+(rows.length?'<ol class="podium">'+podium+'</ol>'+list:notice(l('Энэ ангилалд бүртгэгдсэн дүн алга.','No results for this group yet.')))):'';
   return ranking+box(l('Лигийн босго','League thresholds'),tiers.map(([mn,en,min],i)=>line(l(mn,en)+(snapshot&&level(snapshot.rating)[2]===min?' ✓':''),`<b class="league-tier tier-${i}">${min}+</b>`)).join(''));
  }
+ function roomFilters(){
+  return {
+   topic:{mixed:l('Холимог','Mixed'),words:l('Үгийн сан','Vocabulary'),grammar:l('Дүрэм','Grammar')},
+   difficulty:{mixed:l('Бүх түвшин','All levels'),basic:l('Суурь','Basic'),advanced:l('Ахисан','Advanced')}
+  };
+ }
  function rooms(){
   if(!room){
    const modes=route==='study'?['study']:['duel','team','group'];
    return (roomClosed?notice(l('Өрөө хаагдсан байна.','This room is no longer available.')):'')+
     box(l('Хувийн өрөө','Private room'),form('room-create',
     field(l('Өрөөний нэр','Room name'),'title',40)+choose(l('Төрөл','Mode'),'mode',modes.map(k=>[k,l(...modeNames[k])]))+
+    choose(l('Сэдэв','Topic'),'topic',Object.entries(roomFilters().topic))+
+    choose(l('Түвшин','Difficulty'),'difficulty',Object.entries(roomFilters().difficulty))+
     choose(l('Асуулт','Questions'),'count',[[5,5],[3,3],[10,10]])+choose(l('Секунд','Seconds'),'seconds',[[45,45],[20,20],[90,90]]),l('Үүсгэх','Create')))+
     box(l('Өрөөнд орох','Join a room'),form('room-join',field(l('Өрөөний код','Room code'),'code',12),l('Нэгдэх','Join')));
   }
@@ -267,7 +306,8 @@ export function createCommunity({getUser,language,toast,react,render}) {
   const won=team?(self.team===1?a>b:b>a):winners.includes(self);
   const tied=team?a===b:winners.length>1&&won;
   const outcome=room.mode==='study'?l('Хамтын дүн','Shared results'):tied?l('Тэнцээ','Draw'):won?l('Ялалт','Win'):l('Ялагдал','Loss');
-  return box(esc(room.title)+' · '+esc(room.code),'<p>'+l(...modeNames[room.mode])+' · '+room.total+' × '+room.seconds+' s</p>'+
+  return box(esc(room.title)+' · '+esc(room.code),'<p>'+l(...modeNames[room.mode])+' · '+roomFilters().topic[room.topic||'mixed']+' · '+roomFilters().difficulty[room.difficulty||'mixed']+' · '+room.total+' × '+room.seconds+' s</p>'+
+   (!room.round?action('copy-room',l('Урилгын код хуулах','Copy invitation code'),room.code):'')+
    (room.finished?'<h3 role="status">'+outcome+'</h3>':'')+'<strong>'+totals+'</strong>'+
    room.members.map(m=>line((team?(m.team===1?'A · ':'B · '):'')+(m.self?l('Та','You'):esc(m.code)),room.round?m.score:m.ready?'✓':'…')).join('')+
    (room.question?quiz(room,self.submitted,true):room.finished?'':action('room-ready',self.ready?l('Болих','Undo ready'):l('Бэлэн','Ready'))+

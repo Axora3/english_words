@@ -37,7 +37,7 @@ test('the migration does not touch objects of another app in the same project',a
  const src=(await q(`select prosrc from pg_proc where proname='set_updated_at'`)).rows[0].prosrc;assert.match(src,/interval '1 second'/,'existing set_updated_at is unchanged');
  assert.equal((await q(`select count(*)::int n from pg_trigger where tgrelid='auth.users'::regclass and not tgisinternal`)).rows[0].n,0,'no trigger on auth.users');
  const created=(await q(`select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' order by 1`)).rows.map(r=>r.relname);
- assert.deepEqual(created,['admin_users','ew_cloud_backups','ew_leaderboard_events','ew_leaderboard_profiles','ew_learning_states','ew_profiles']);
+ assert.deepEqual(created,['admin_users','ew_arena_refresh','ew_cloud_backups','ew_leaderboard_events','ew_leaderboard_profiles','ew_learning_states','ew_profiles']);
 });
 test('profiles are created on first save and only their owner can change them',async()=>{
  await as(A,async()=>{await q(`insert into public.ew_profiles (id,display_name) values ($1,'Ana') on conflict (id) do update set display_name=excluded.display_name`,[A]);
@@ -135,7 +135,7 @@ test('account deletion removes English Words data; a login used by the other app
 });
 test('every English Words table has RLS enabled',async()=>{
  const rows=(await q(`select relname, relrowsecurity from pg_class where relnamespace='public'::regnamespace and relkind='r' and relname like 'ew\\_%'`)).rows;
- assert.equal(rows.length,5);for(const r of rows)assert.equal(r.relrowsecurity,true,r.relname);
+ assert.deepEqual(rows.map(r=>r.relname).sort(),['ew_arena_refresh','ew_cloud_backups','ew_leaderboard_events','ew_leaderboard_profiles','ew_learning_states','ew_profiles']);for(const r of rows)assert.equal(r.relrowsecurity,true,r.relname);
 });
 
 test('arena tables and internal RPCs are private and definer paths are pinned',async()=>{

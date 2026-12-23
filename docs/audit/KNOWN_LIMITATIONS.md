@@ -1,3 +1,19 @@
+# 3.1 · нээлттэй саад
+
+1. **Hosted Auth.** Тусдаа төсөл, бодит email verification, reset, expired session, login → learn → backup → restore, logout, account switching, deletion, JWT эрхийг бүрэн E2E шалгаагүй.
+2. **Realtime.** PostgreSQL 17.12 дээр concurrency, 17 lock wait, pgoutput ба RLS шалгагдсан. Hosted subscriber, gateway rate limit, network failure, нэгэн зэрэг олон өрөөний ачаалал, PITR сэргээх туршилт үлдсэн.
+3. **Шагнал.** Зөвхөн серверийн turn-ийг account XP, currency-д тооцдог. Төхөөрөмжийн эд зүйл, офлайн XP автоматаар account-д шилжихгүй. Бүх улирлын cross-device reward, team conquest, найзын өрөөний inbox урилга, in-room rematch, league rollover дутуу.
+4. **Сургалт.** A1–C1 нь баримжаа. Гэрчилгээ албан ёсны биш. Timed quiz, memory pairs, бүх хэрэглэгчийн импортод тусгай зураг, урт хугацааны төлөвлөлт дутуу.
+5. **Гадаад үйлчилгээ.** AI provider байхгүй. Scripted conversation ба текстэн зөвлөмжийг AI гэсэн нэрээр үзүүлээгүй. Бодит яриа ба дуудлага, утас, Scriptable, screen reader хүлээгдэнэ.
+6. **Дизайн ба performance.** Гурван нэмэлт reference алга. Lighthouse mobile Brotli LCP 2.69s, INP болон field telemetry батлагдаагүй.
+7. **GitHub.** main хамгаалалттай биш. Админ эрх батлагдаагүй. Remote, тохиргоо, production-д өөрчлөлт хийгээгүй.
+
+Өмнөх тайлангийн хаагдсан хязгаарлалтыг доор зөвхөн түүх болгон хадгалсан.
+
+---
+
+## 3.0 архив
+
 # Үлдсэн эрсдэл
 
 Дараах найман бүлэг нь нээлттэй баталгаажуулалт ба боломжийн зөрүү. Илэрсэн найман production алдаа гэсэн утгагүй.

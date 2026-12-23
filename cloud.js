@@ -1,7 +1,7 @@
 // Supabase access layer. Loaded lazily; does nothing when the build has no cloud configuration.
 // Uses only the public anon/publishable key; every table is protected by Row Level Security.
 // Auth uses the PKCE flow so email links return with ?code=… and never collide with #hash routes.
-let client=null,loading=null,config;
+let client=null,loading=null,config,recoveryOwner=null;
 
 export async function cloudConfig(){
  if(config!==undefined)return config;
@@ -16,8 +16,13 @@ export async function getClient(){
  loading=(async()=>{const c=await cloudConfig();if(!c)return null;
   if(!globalThis.supabase?.createClient)await loadScript('./vendor/supabase.js');
   client=globalThis.supabase.createClient(c.url,c.anonKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'english-words-auth'}});
+  // PKCE recovery can arrive before the account screen subscribes.
+  client.auth.onAuthStateChange((event,session)=>{
+   if(event==='PASSWORD_RECOVERY')recoveryOwner=session?.user?.id||null;
+   else if(event==='SIGNED_OUT'||session?.user?.id!==recoveryOwner)recoveryOwner=null;
+  });
   // Remove the one-time auth code from the address bar once the client has consumed it.
-  const url=new URL(location.href);if(url.searchParams.has('code')||url.searchParams.has('error_description')){url.searchParams.delete('code');url.searchParams.delete('error');url.searchParams.delete('error_code');url.searchParams.delete('error_description');history.replaceState(null,'',url.pathname+url.search+url.hash);}
+  const url=new URL(location.href);if(url.searchParams.has('code')||url.searchParams.has('error_description')){url.searchParams.delete('code');url.searchParams.delete('error');url.searchParams.delete('error_code');url.searchParams.delete('error_description');await client.auth.getSession();history.replaceState(null,'',url.pathname+url.search+url.hash);}
   return client;})();
  try{return await loading;}catch(e){loading=null;throw e;}
 }
@@ -27,8 +32,14 @@ function check({data,error}){if(error)throw Object.assign(Error(error.message||'
 const need=async()=>{const c=await getClient();if(!c)throw Object.assign(Error('Cloud sync is not configured.'),{code:'not-configured'});return c;};
 
 export const auth={
+ consumeRecovery(userId){
+  const requested=Boolean(userId&&recoveryOwner===userId);
+  recoveryOwner=null;
+  return requested;
+ },
  async session(){const c=await getClient();if(!c)return null;return check(await c.auth.getSession()).session;},
  async onChange(fn){const c=await getClient();if(!c)return ()=>{};const {data}=c.auth.onAuthStateChange((event,session)=>fn(event,session));return ()=>data.subscription.unsubscribe();},
+ async signUp(email,password){return check(await (await need()).auth.signUp({email,password,options:{emailRedirectTo:redirectTo('#account')}}));},
  async signIn(email,password){return check(await (await need()).auth.signInWithPassword({email,password}));},
  async magicLink(email){return check(await (await need()).auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo('#account'),shouldCreateUser:false}}));},
  async resetPassword(email){return check(await (await need()).auth.resetPasswordForEmail(email,{redirectTo:redirectTo('#account')}));},

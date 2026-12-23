@@ -2,17 +2,94 @@ import {catalog,tiers,rooms,poses,layout,wallet,changeHome,readHome,worldProgres
 import {dressed,itemArt,landscape} from './rabbit-world-art.js';
 import {esc,progressBar,button,pageHeader,linkRow} from './ui.js';
 import {icon} from './icons.js';
+import {getClient} from './cloud.js';
 
 import {destinations,rabbitRoutes} from './universe.js';
 const worlds=[['Ногоон хөндий','Green Valley'],['Шидэт ой','Enchanted Forest'],['Уулын аялал','Mountain Trail'],['Нууцлаг арал','Secret Island'],['Мэдлэгийн хот','Knowledge City']];
 const control=(action,value,label,disabled=false,kind='secondary')=>button(label,{disabled,type:'button',kind,attrs:`data-rw="${action}" data-value="${value}"`});
 const select=(action,options,selected,label)=>`<label>${label}<select class="input" data-rw-select="${action}">${options.map(([value,title])=>`<option value="${value}" ${value===selected?'selected':''}>${title}</option>`).join('')}</select></label>`;
 
-export function createRabbitUI({lang,state,render,scope=()=>null}){
+export function createRabbitUI({lang,state,render,scope=()=>null,client=getClient}){
  const l=(mn,en)=>lang()==='mn'?mn:en;
  const title=route=>l(...destinations[route]);
  const key=()=> 'ew-rabbit-v1:'+(scope()||'guest');
  let home,route='',room='study',region=null,zoom=1,preview='',message='',timer,root,bound=false,pose='idle',currentKey='';
+ // Keep existing device items independent of verified account purchases.
+ let owner=null,account=null,busy=false,generation=0;
+ function checkOwner(){
+  const id=scope();
+  if(id===owner)return;
+  generation++;
+  owner=id;
+  busy=false;
+  account=null;
+  message=preview='';
+  pose='idle';
+  room='study';
+ }
+ const funds=()=>account||wallet(home,state());
+ async function online(action,value=null,slot=null){
+  checkOwner();
+  if(!owner||busy||(!account&&action!=='read'))return;
+  const session=generation;
+  const active=()=>generation===session&&scope()===owner;
+  const args={p_owner:owner,p_action:action,p_value:value,p_slot:Number.isInteger(slot)?slot:null,p_room:room};
+  busy=true;
+  message='';
+  render();
+  try{
+   if(!navigator.onLine)throw Error('offline');
+   const api=await client();
+   if(!active())return;
+   const {data,error}=await api.rpc('ew_economy',args);
+   if(!active())return;
+   if(error||!data?.home||!Number.isSafeInteger(data.coins)||!Number.isSafeInteger(data.xp))throw Error('account');
+   account={...data,home:readHome(JSON.stringify(data.home))};
+   preview='';
+   if(action==='pose'||action==='read')pose='idle';
+   const feedback={
+    correct:l('Зөв! +15 XP · +3 зоос','Correct! +15 XP · +3 coins'),
+    incorrect:l('Энэ удаа буруу. Дараагийн асуултыг туршаарай.','Incorrect. Try the next question.'),
+    expired:l('Хугацаа дууссан.','Question expired.'),
+    owned:l('Аль хэдийн авсан.','Already owned.'),
+    insufficient:l('Зоос хүрэлцэхгүй.','Insufficient coins.'),
+    'already-answered':l('Хариултыг өмнө бүртгэсэн.','Answer already recorded.'),
+    'daily-limit':l('Өнөөдрийн дасгал дууслаа. Маргааш дахин ирээрэй.','Daily practice complete. Come back tomorrow.')
+   };
+   message=feedback[data.status]||(['read','start'].includes(action)?'':l('Бүртгэлд хадгаллаа','Saved to account'));
+  }catch{
+   if(active())message=l('Бүртгэлийн төлөвийг баталж чадсангүй. Холболтоо шалгаж дахин уншуулна уу.','Could not confirm account status. Check your connection and refresh.');
+  }finally{
+   if(active()){
+    busy=false;
+    if(rabbitRoutes.includes(route)){
+     render();
+     if(action==='answer'&&account&&!account.turn&&message){
+      if(account.status==='correct')event('ANSWER_CORRECT');
+      if(account.status==='incorrect')event('ANSWER_INCORRECT');
+     }
+    }
+   }
+  }
+ }
+ function accountPanel(){
+  if(!owner)return '';
+  const t=account?.turn;
+  const shopPage=route==='rabbit-shop'||route==='inventory';
+  return `<div class="rw-content">
+    <div class="rw-choices">
+     <strong>${account?l('Бүртгэлийн гэр','Account home'):l('Энэ төхөөрөмж','This device')}</strong>
+     ${control('account','',account?l('Шинэчлэх','Refresh'):l('Бүртгэлийн гэр нээх','Open account home'),busy)}
+     ${account?control('device','',l('Энэ төхөөрөмж','This device'),busy):''}
+    </div>
+    ${busy?'<p role="status">'+l('Уншиж байна…','Loading…')+'</p>':''}
+    ${!shopPage?'':`<p>${l('Төхөөрөмжийн эд зүйл, XP тусдаа. Бүртгэлийн зоосыг онлайн дасгалаар олно.','Device XP and items stay separate. Earn account coins through online practice.')}</p>
+    ${!account?'':!t?control('practice','',l('Онлайн дасгал · +15 XP','Online practice · +15 XP'),busy,'primary'):
+    `<fieldset ${busy?'disabled':''}><legend>${esc(t.prompt)}</legend>
+     <div class="rw-choices">${t.options.map((option,i)=>control('answer',String(i+1),esc(option))).join('')}</div>
+     <small>${l('Нэг хариулт · 5 минут','One answer · 5 minutes')}</small></fieldset>`}`}
+   </div>`;
+ }
  function paint(){
   if(!home)return;
   root?.querySelectorAll('[data-rw-buddy]').forEach(el=>{el.innerHTML=dressed(pose,home.wear);});
@@ -82,7 +159,7 @@ export function createRabbitUI({lang,state,render,scope=()=>null}){
   ${linkRow('#rabbit-room',title('rabbit-room'),{ic:'home'})}</div></div>`;
  }
  function house(){
-  const {xp}=wallet(home,state());
+  const {xp}=funds();
   return `<div class="rw-grid"><div>${stage(landscape(home.tier,home.wear.includes('roof')))}
   ${linkRow('#rabbit-room',title('rabbit-room'),{ic:'home'})}</div>
   <div class="rw-content"><h2>${l(...tiers[home.tier].slice(1))} · ${xp} XP</h2>
@@ -105,12 +182,12 @@ export function createRabbitUI({lang,state,render,scope=()=>null}){
   ${linkRow('#rabbit-shop',title('rabbit-shop'),{ic:'star'})}</div></div>`;
  }
  function shop(){
-  const {coins}=wallet(home,state());
+  const {coins}=funds();
   const inventory=route==='inventory';
   const items=catalog.filter(i=>inventory?home.receipts[i.id]:i.season===undefined);
   return `<div class="rw-wallet"><strong>${icon('star')} ${coins} ${l('зоос','coins')}</strong><span>5 XP = 1 ${l('зоос','coin')}</span>
   ${button(title(inventory?'rabbit-shop':'inventory'),{href:inventory?'#rabbit-shop':'#inventory',kind:'secondary'})}</div>
-  ${linkRow('#season',l('Улирлын нөмрөг ба чимэглэл','Seasonal capes and ornaments'),{ic:'star'})}
+  ${account?'':linkRow('#season',l('Улирлын нөмрөг ба чимэглэл','Seasonal capes and ornaments'),{ic:'star'})}
   ${items.length?'':linkRow('#rabbit-shop',l('Анхны эд зүйлээ сонгох','Choose your first item'),{ic:'star'})}
   <div class="rw-shop">${items.map(i=>{
     const owned=Boolean(home.receipts[i.id]), equipped=home.wear.includes(i.id);
@@ -127,20 +204,23 @@ export function createRabbitUI({lang,state,render,scope=()=>null}){
   }).join('')}</div>`;
  }
  function view(next){
+  checkOwner();
   routeChanged(next);
   try{
    const storageKey=key();
    if(currentKey!==storageKey){pose='idle';currentKey=storageKey;room='study';message=preview='';}
-   home=readHome(localStorage.getItem(storageKey));
+   home=account?.home||readHome(localStorage.getItem(storageKey));
   }catch{home=null;return '<p role="alert">'+l('Туулайн мэдээллийг уншиж чадсангүй.','Could not read your rabbit data.')+'</p>';}
   if(pose==='idle')pose=home.pose;
   const views={world:map,rabbit:profile,house,'house-upgrade':house,'rabbit-room':interior,'rabbit-shop':shop,inventory:shop};
   return `<section class="rw ${home.wear.includes('scarf')||preview==='scarf'?'rw-cherry':''}">
   ${pageHeader({title:route==='rabbit'?esc(home.name||l('Дэвх','Devkh')):title(route)})}
   <nav class="rw-nav">${['world','rabbit','house','rabbit-room','rabbit-shop','inventory'].map(id=>`<a href="#${id}" ${id===route?'aria-current="page"':''}>${title(id)}</a>`).join('')}</nav>
-  <div role="status">${esc(message)}</div>${views[route]()}</section>`;
+  ${accountPanel()}<div role="status">${esc(message)}</div>${views[route]()}</section>`;
  }
  async function commit(action,value,slot){
+  if(owner!==scope()||busy)return;
+  if(account)return online(action,value,slot);
   const storageKey=currentKey;
   const selectedRoom=room;
   const mutate=()=>{
@@ -161,13 +241,14 @@ export function createRabbitUI({lang,state,render,scope=()=>null}){
   if(rabbitRoutes.includes(route))render();
  }
  function bind(document){
+  checkOwner();
   root=document;
   const tab=document.querySelector('.rw-nav [aria-current]');
   if(tab&&tab.parentElement.scrollWidth>tab.parentElement.clientWidth){
    tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-12;
   }
   if(!rabbitRoutes.includes(route)){
-   try{home=readHome(localStorage.getItem(key()));}catch{home=null;}
+   try{home=account?.home||readHome(localStorage.getItem(key()));}catch{home=null;}
    if(home){
     const stages='.hero-side,.practice-companion,.course-side,.listen-art,.voice-head,.writing-prompt,.study-art';
     for(const stage of document.querySelectorAll(stages)){
@@ -203,7 +284,12 @@ export function createRabbitUI({lang,state,render,scope=()=>null}){
    const el=e.target.closest('[data-rw]');
    if(!el)return;
    const {rw:action,value}=el.dataset;
+   if(busy||owner!==scope())return;
    message='';
+   if(action==='account'){online('read');return;}
+   if(action==='device'){account=null;preview='';pose='idle';room='study';render();return;}
+   if(action==='practice'){online('start');return;}
+   if(action==='answer'){if(account?.turn)online('answer',account.turn.id,Number(value));return;}
    if(action==='greet'){event('ANSWER_CORRECT');return;}
    if(action==='room')room=value;
    else if(action==='travel')region=Number(value);

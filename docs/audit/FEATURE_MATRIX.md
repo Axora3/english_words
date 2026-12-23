@@ -1,4 +1,83 @@
-# 70 шаардлагын нотолгоо
+# English Words 3.1 · 70 боломжийн өөрчлөлт
+
+Хүснэгтэд гол саадыг нэг кодоор ангиллаа. I — дутуу хэрэгжилт, B — эвдэрсэн хэрэгжилт, T — тестийн хамрах хүрээ, E — гадаад холболт, P — биет төхөөрөмж, D — эх зураг. B ангилалд үлдсэн батлагдсан эвдрэл илрээгүй. U нь бие даасан DB баталгаа тооцоогүй. VERIFIED зөвхөн нэрлэсэн локал хүрээнд хүчинтэй. Өмнөх статус, 13 тэнхлэг, бүх дэд шаардлагыг дор эхээр хадгалсан. Шинэ дүнг энэ эхний хүснэгтээс харна.
+
+Тестийн нэр нь tests/*.test.mjs багц эсвэл audit31/ доторх шалгалт. Browser баганад after/layout-mn.json болон layout-en.json дахь route, L нь learning/results.json, M нь battle/report.json ба connections.json, E нь economy31/report.json, F нь flow.log ба chromium.log. Route дангаараа зөвхөн харагдацын шалгалт. PG нь native-final.log болон тус тусын SQL тестийн хамтарсан нотолгоо, feature бүрийг hosted орчинд шалгасан гэсэн үг биш. Ангиллын код болон үлдсэн ажлыг хамтад нь уншина.
+
+|ID|Нэр|3.0|3.1|Шалтгаан|Өмнөх асуудал ба хүрээ|Өөрчлөлт|Тест|Browser|Database|Үлдсэн ажил|
+|---|---|---|---|---|---|---|---|---|---|---|
+|1|Full UI/UX redesign|PARTIAL|PARTIAL|D|Шинэ дэлгэцүүдийг хуучин бүрхүүлд холбов. Гурван шинэ concept дутуу.|Шинэ зураг, үйлдвэрлэлийн багц, 62 дэлгэцийн давталт||dashboard|U|3 concept ба гар харьцуулалт|
+|2|Onest typography|VERIFIED|VERIFIED|-|fonts.css, WOFF2, IPA fallback, PWA cache|Onest WOFF2, IPA ба CSP хэвээр|pwa|dashboard|U|—|
+|3|Original branding|VERIFIED|VERIFIED|-|shell.js дахь SVG үсэг, icon.svg|SVG лого хэвээр||dashboard|U|—|
+|4|Custom illustrations|PARTIAL|PARTIAL|D|10 үгийн дүрслэл, бүс нутаг, байшин, өрөө, 14 эд зүйл. Бүх үг тусгай зураггүй.|30 үг, 9 өгүүллэгт тусгай дүрслэл||details/1|U|Шинэ дэлхийн reference|
+|5|Living Rabbit Companion|PARTIAL|PARTIAL|T|Мэндчилгээ, нэр, төлөв, идэвхгүй үе, хичээл дэх дүр|Achievement үед баярлах үйлдэл холбов|rabbit-world|rabbit + L|U|Бүх бодит үйлдлийн зураглал|
+|6|Rabbit animation|PARTIAL|PARTIAL|D|Аудио, микрофон, амралтын төлөв. Алхах, байшин засах хөдөлгөөн дутуу.|Баталгаатай capture, буруу draw reaction засав|rabbit-world|rabbit|U|Бүх pose, хөдөлгөөний харааны хяналт|
+|7|Rabbit customization|PARTIAL|PARTIAL|E|Нэр, ороолт, өмсгөл, төрх, орчин|Account home өмсгөл, төхөөрөмжийн хувилбарыг салгав|rabbit-world, economy|rabbit + E|PG economy|Hosted login солих|
+|8|Rabbit Room|PARTIAL|PARTIAL|E|5 өрөө, хана, шал, 3 байрлал. Чөлөөтэй чирэх боломж дутуу.|Хана, шал, өрөөний байрлалыг эзэмшлээр шалгана|rabbit-world, economy|rabbit-room + E|PG economy|Hosted дахин нэвтрэлт|
+|9|Rabbit Shop|PARTIAL|PARTIAL|E|14 эд зүйл, урьдчилан харах, батлах, давтан худалдан авалтыг хориглох|Сервер үнэ, үлдэгдэл, давхардал шалгана|rabbit-world, economy|rabbit-shop + L|PG economy|Hosted checkout|
+|10|Inventory|PARTIAL|PARTIAL|E|Хэрэглэх, тайлах, байрлуулах. Зөвхөн төхөөрөмж дээр.|Receipt, wear, байрлал ба устгалын хамгаалалт|rabbit-world, economy|inventory + L|PG economy|Хоёр бодит төхөөрөмж|
+|11|Learning World A1–C1|PARTIAL|PARTIAL|I|5 бүс, 100 хичээл, үгийн явц, zoom. Газрын зам, тусгай төгсгөлийн сорил дутуу.|Таван бүсийн regression, шинэ үгийн зураг|rabbit-world|world|U|Газрын зам, бүсийн төгсгөлийн сорил|
+|12|Visual Memory 2.0|PARTIAL|VERIFIED|-|Үг, зураг, дуу, өгүүлбэр, төсөөлөл, сэргээн бичих. Тусгай зурагтай 10 үг.|Бүх 30 үг зурагтай, сэргээх дасгалын локал шалгалт|learning-3|details/1|U|—|
+|13|Smart Review|PARTIAL|PARTIAL|T|learning-3.js дэх smartQueue ба үндсэн reviewWord|Ахицад суурилсан дарааллыг 7 хоногийн төлөвлөгөөнд ашиглав|learning-3|learning3/smart|U|Урт хугацааны review чанар|
+|14|Placement Test|PARTIAL|VERIFIED|-|8 асуулт, A1–B1 баримжаа. Ахисан түвшний үнэлгээ дутуу.|Суурь 8 асуулт, сонголттой B2–C1 сунгалт, сэргээх|learning-3|learning3/placement + L|U|—|
+|15|Personal Learning Plan|PARTIAL|PARTIAL|I|Минут, давтах үг, хичээл, ярианы санал. Зорилго тус бүрийн урт хугацааны төлөвлөгөө дутуу.|Ахицад суурилсан 7 өдрийн хуваарь|learning-3|learning3/plan + L|U|Урт хугацааны зорилго|
+|16|Story Mode|PARTIAL|VERIFIED|-|9 эх, утга, асуулт, зөв хариултад нэг удаа 20 XP. Тус бүрийн нүүр зураг дутуу.|9 өгүүллэгийн зураг, нэг удаагийн XP, давтан шалгалт|learning-3|learning3/stories + L|U|—|
+|17|Listening Stories|IMPLEMENTED — UNVERIFIED|IMPLEMENTED — UNVERIFIED|P|Бүтэн эх, өгүүлбэр, хурд, transcript. Бодит төхөөрөмжийн дууг шалгах шаардлагатай.|Сонсголын хэсэг, transcript хэвээр|learning-3|learning3/stories|U|Биет аудио|
+|18|Daily Journal|VERIFIED|VERIFIED|-|Огноо, ноорог, сэтгэл санаа, хайлт. Хувийн бичлэг төхөөрөмж дээр.|Хувилбарын зөрчил, нооргийн regression|learning-3|learning3/journal + L|U|—|
+|19|Word of the Day|VERIFIED|VERIFIED|-|Өдрийн тогтвортой сонголт, дуудлага, дуртай үг|Дуртай үг, өдрийн сонголт давтав|learning-3|learning3/wotd + L|U|—|
+|20|Vocabulary Games|PARTIAL|PARTIAL|I|8 төрөл. Илүү өргөн тоглоомын сан дутуу.|Synonym, antonym, spelling нэмсэн|learning-3|learning3/games + L|U|Хослол, хугацаатай хувилбар|
+|21|Personal Notebook|VERIFIED|VERIFIED|-|Таг, хайлт, хичээлийн холбоос, засах, устгах|Засах, устгах, экспорт давтав|learning-3|learning3/notebook + L|U|—|
+|22|Focus Mode|VERIFIED|VERIFIED|-|Таймер, түр зогсоох, үг сэргээн санах, тойм|Pause, үргэлжлүүлэх, дуусгах давтав|learning-3|learning3/focus + L|U|—|
+|23|Voice Conversation|PARTIAL|PARTIAL|P|12 сэдэв, бичих, дуу таних, нэг удаагийн AI хүсэлт|Provider байхгүйг мэдээлж бичгээр үргэлжлүүлнэ|learning-3|learning3/dialogue + L|U|Бодит микрофон ба recognition|
+|24|Speaking|IMPLEMENTED — UNVERIFIED|IMPLEMENTED — UNVERIFIED|P|Браузерийн recognition, текстээр хариулах. Бодит микрофон шалгаагүй.|Mic denied, бичгээр 2/2|speech, playback|speaking + L|U|Бодит танилт|
+|25|Listening|IMPLEMENTED — UNVERIFIED|IMPLEMENTED — UNVERIFIED|P|Төхөөрөмжийн voice болон playback event. Сонсголын чанарыг батлаагүй.|Дуу эхлэх callback, тоглуулах зөвшөөрөл|speech, playback|practice|U|Физик гаралт|
+|26|AI conversation adapter|BLOCKED|BLOCKED|E|Dev POST endpoint, зөвшөөрөл, хязгаар. Бодит provider дутуу.|Тохиргоогүй үеийн төлөв ба scripted fallback|learning-3|learning3/dialogue + L|U|Зөвшөөрөгдсөн AI provider|
+|27|AI feedback adapter|BLOCKED|BLOCKED|E|Бичгийн зөвлөмжийн adapter, туршилтын provider. Hosted endpoint дутуу.|Дотоод зөвлөмж, зөвшөөрөл ба API тусгаарлалт|learning-3|writing|U|Provider болон hosted endpoint|
+|28|XP|PARTIAL|PARTIAL|E|Суралцах event, давхардал хамгаалалт, өгүүллэгийн шагнал|Серверийн 5 минутын turn, зөв хариултад 15 XP|gamification, rabbit-world, economy|dashboard|PG economy|Зөвхөн баталгаатай practice, бүх offline XP биш|
+|29|Levels|VERIFIED|VERIFIED|-|50 XP тутамд нэг түвшин|Өмнөх хувийн XP шатлалыг хадгалав|gamification, rabbit-world|profile|U|—|
+|30|Earned currency|PARTIAL|PARTIAL|E|5 XP тутам нэг зоос, худалдан авалтын баримт|Баталгаатай XP-ээс зоос, зарлагыг баримтаар тооцно|gamification, rabbit-world, economy|rabbit-shop|PG economy|Hosted хэрэглэгч ба баланс|
+|31|Rewards|PARTIAL|PARTIAL|I|Өдрийн XP, долоо хоног, улирлын тэмдэг. Онлайн шагналын дэвтэр дутуу.|Давхар claim, Elo, газрын шийдвэр тусдаа|gamification, rabbit-world, economy|challenges|PG economy|Бүх улирлын нэгдсэн ledger|
+|32|Battle Arena|PARTIAL|PARTIAL|E|#arena, queue, invite, history, score|Realtime дохио ба RPC fallback|arena, database|arena + M|PG arena|Бодит WebSocket|
+|33|1v1 battle|PARTIAL|PARTIAL|E|Хоёр Edge session, таван үе, серверийн оноо. Hosted Auth шалгаагүй.|Давхар хариулт, тасралт, тэнцээ, forfeit|arena, database|arena + M|PG arena|Hosted тоглолт|
+|34|Choose opponent|PARTIAL|PARTIAL|E|16 тэмдэгтэй код, зөвшөөрөх, татгалзах, block|Opt-in кодын regression|arena, database|friends + M|PG arena|Hosted сесс|
+|35|Friend challenge|PARTIAL|PARTIAL|I|Найзын жагсаалтаас урих. Дуугүй болгох сонголт дутуу.|Блок болон дахин урихыг шалгав|arena, database|friends + M|PG arena|Дуугүй болгох сонголт|
+|36|Custom competition|PARTIAL|PARTIAL|I|Хувийн код, өрөөний нэр, төрөл, 3/5/10, 20/45/90 секунд. Нийтийн өрөө, сэдэв, CEFR дутуу.|Сэдэв, түвшин, 40 асуулт, урилгын код хуулах|arena, database|rooms + M|PG arena|Шууд invite ба in-room rematch|
+|37|Group battle|PARTIAL|PARTIAL|E|Хүн бүрийн оноо, бэлэн төлөв, 6 хүртэл тоглогч|3 хүний FFA, refresh болон дохио|arena, database|rooms + M|PG arena|Hosted network|
+|38|Team battle|PARTIAL|PARTIAL|I|2v2 болон 3v3 тэнцвэрийн дүрэм. хоёуланг туршсан. Багийн нэр, гишүүн сонгох дутуу.|2v2, 3v3 ба багийн бэлэн төлөв|arena, database|rooms + M|PG arena|Багийн нэр, гишүүн сонгох|
+|39|Matchmaking|PARTIAL|PARTIAL|E|Casual, Elo ±200, дахин таарах хязгаар|Хоёр холболтын ranked queue|arena, database|arena|PG arena|Олон зэрэгцээ тоглогчийн ачаалал|
+|40|Ranked and casual mode|PARTIAL|PARTIAL|E|Elo зөвхөн ranked, ижил асуулт, хугацааны хяналт|Elo settlement, casual draw, disconnect|arena, database|arena + M|PG arena|Жинхэнэ JWT|
+|41|Permanent home|PARTIAL|PARTIAL|E|Хувийн байшин тусдаа хадгалагдана.|Хувийн home, газар болон device тусдаа|rabbit-world, economy|house|PG home|Account хоорондын hosted шалгалт|
+|42|House upgrades|PARTIAL|PARTIAL|E|5 шат, 0/100/350/750/1500 XP|Серверийн XP босго ба tier шалгалт|rabbit-world, economy|house-upgrade|PG home|Hosted refresh|
+|43|House customization|PARTIAL|PARTIAL|I|Дээвэр, өрөө, орчин. Нарийн фасадын сонголт дутуу.|DB тохиргоо, буруу байрлал хориглов|rabbit-world, economy|house|PG home|Нарийн фасад|
+|44|Competitive house conquest|PARTIAL|PARTIAL|I|1v1 зөвшөөрөл, revision, эцсийн transaction. Багийн эзлэлт дутуу.|Зэрэгцээ шилжүүлэг, rollback, зөвхөн батлагдсан animation|arena, database|conquest + M|PG arena|Багийн эзлэлт, hosted|
+|45|Territory map|PARTIAL|PARTIAL|D|5 дүрслэл, эзэн, найз, хамгаалалт. Том газрын зураг, довтолгооны хөдөлгөөн дутуу.|Төлөв, хамгаалалт, эзэмшлийн түүх|arena, database|conquest + M|PG arena|Тусдаа concept дутуу|
+|46|Territory ownership|PARTIAL|PARTIAL|E|Ялагчийн эзэмшил, хуучирсан хүсэлт болон давхардлын шалгалт|Нэг revision дээр нэг шилжүүлэг|arena, database|conquest + M|PG arena|Hosted сесс|
+|47|Territory protection|PARTIAL|PARTIAL|E|24 цагийн хамгаалалт, тэнцээний үед эзэн солигдохгүй|Хуучин owner, superseded receipt, түгжээ|arena, database|conquest + M|PG arena|Бодит хугацаа дуусах|
+|48|Friends|PARTIAL|PARTIAL|I|Зөвшөөрөлтэй код хайлт, хүсэлт, цуцлах, устгах, блок. Урилгын холбоос ба хамтарсан сорил дутуу.|Request, reject, remove, block, refresh signal|arena, database|friends + M|PG arena|Урилгын холбоос|
+|49|Public profile|PARTIAL|PARTIAL|I|Сонгосон нийтийн нэр, дүр, харагдах эсэх. Байшин үзэх ба амжилт сонгох дутуу.|Нэр, avatar зөвшөөрөлтэй, хувийн мэдээлэл тусдаа|arena, database|profile|PG arena|Сонгосон амжилт, зочлох|
+|50|Study Together|PARTIAL|PARTIAL|I|Хувийн өрөө, нэгдсэн асуулт, нийлбэр дүн. Хамтын зорилго ба тусгай focus timer дутуу.|Сэдэв, түвшин, хамтын дүн, код хуваалцах|arena, database|study + M|PG arena|Focus timer, багийн зорилт|
+|51|Leaderboard|PARTIAL|PARTIAL|E|XP хугацааны самбар, Elo, найзууд, улирлын ялалт, нутаг. Суралцах XP батлах live writer дутуу.|Verified practice writer ба leaderboard ACL|arena, database|leaderboard|PG arena|Hosted opt-in|
+|52|Leagues|PARTIAL|PARTIAL|I|Elo, 5 босго. Улирлын шилжилт, тусгай шагнал дутуу.|Elo босго, 4 самбар дахин шалгав|arena, database|leagues + M|PG arena|Улирлын шилжилт|
+|53|Daily challenges|VERIFIED|VERIFIED|-|daily-challenge.js дэх бодит үйл явдал, нэг удаагийн шагнал|Өдрийн нэг удаагийн claim regression|phase4, rabbit-world|challenges|U|—|
+|54|Weekly challenges|PARTIAL|PARTIAL|T|Даваа гараг, шинэ үг ба давталт, нэг тэмдэг|Долоо хоногийн бодит тайлан, сорилын regression|phase4, rabbit-world|weekly|U|Олон долоо хоногийн rollover|
+|55|Seasonal events|PARTIAL|PARTIAL|I|4 улирал ба 9-р сарын баяр. Тусгай газрын зураг дутуу.|Улирлын өмнөх төлөв ба дэлгэц хадгалав|phase4, rabbit-world|season|U|Тусгай газрын зураг|
+|56|Seasonal rewards|PARTIAL|PARTIAL|I|Улирлын тэмдэг, таван өнгийн нөмрөг, өрөөний таван чимэглэл. Төхөөрөмж дээр хадгална.|Давтан шагналын тест, төхөөрөмж дээр хадгална|phase4, rabbit-world|season|U|Улирлын cloud claim|
+|57|Weekly Report|PARTIAL|PARTIAL|E|Өмнөх долоо хоног, 9 үзүүлэлт, санал. Battle тоо, хуваалцах тойм дутуу.|Battle count RPC, экспорт, дараагийн санал|weekly|weekly + L|PG weekly|Hosted тайлан|
+|58|Certificates|PARTIAL|VERIFIED|-|5–1000 үгийн босго, нэр, огноо, хэвлэх/PDF. Локал бүртгэл дээр үндэслэнэ.|Дууссан дүрмийн түвшний milestone, албан бус|weekly|certificates|U|—|
+|59|Personalized Widget|IMPLEMENTED — UNVERIFIED|IMPLEMENTED — UNVERIFIED|P|Scriptable жижиг, дунд, туулайн icon, өдрийн үг, цуврал, давталт. iPhone шалгаагүй.|Scriptable harness, build тусгаарлалт|widget|widget|U|iPhone widget|
+|60|Existing 100 grammar lessons|VERIFIED|VERIFIED|-|100 хичээл, долоо хоногийн түгжээ, дасгал, ахиц|100 хичээл, A1 дасгалын давталт|grammar|grammar + F|U|—|
+|61|Existing learning functionality|PARTIAL|PARTIAL|T|Үг, review, тест, grammar, analytics, import, search, collections|Offline learn → review → test, grammar, импорт|core, phase1–4|learn + F|U|Бүх дэд дасгалын browser E2E|
+|62|Existing cloud sync|PARTIAL|PARTIAL|E|Sync, revision, merge, offline retry тест. Live төслийг шалгаагүй.|Signup, PKCE recovery, signout, CAS|sync, merge|account|PG RLS|Имэйл, reset, refresh, staging|
+|63|Existing backups|PARTIAL|PARTIAL|E|Хуучин JSON нөөц, шинэ story timestamps. Тусдаа localStorage өгөгдөл орохгүй.|Өмнөх import, merge, quota ба DB RLS давтав|backup|account|PG RLS|Hosted restore, тусдаа local өгөгдөл|
+|64|Existing offline mode|PARTIAL|VERIFIED|-|Edge service worker offline reload, сургалт ба дэлгүүр|Chromium offline сурах, дахин эхлэх, update|pwa|learn + F|U|—|
+|65|PWA|PARTIAL|PARTIAL|P|Precache, update, offline navigation, manifest|19 файлтай shell, version солих, хуучин cache цэвэрлэх|pwa|settings + F|U|Бодит install, notification|
+|66|Mobile and desktop|PARTIAL|PARTIAL|P|Edge 320–1920, төхөөрөмжийн эмуляц|9 өргөн, 2 хэл, 2 горим|layout.mjs|dashboard|U|iPhone, Android|
+|67|Light and dark mode|VERIFIED|VERIFIED|-|Хоёр горимын layout шалгалт|Хоёр theme production layout|layout.mjs|settings|U|—|
+|68|Accessibility|PARTIAL|PARTIAL|P|Гарын удирдлага, label, reduced motion. Дэлгэц уншигчийн бүрэн шалгалт дутуу.|Axe ба Lighthouse давталт|layout.mjs|calendar|U|Screen reader, гарын бүх зам|
+|69|Security|PARTIAL|PARTIAL|E|RLS, хувийн schema, RPC, consent. Олон холболтын ачаалал болон hosted entitlement шалгаагүй.|RLS, owner, signal ACL, replay, scan|database, pwa, sync|account|PG RLS|Hosted identity ба эрх|
+|70|Automated tests|PARTIAL|PARTIAL|T|Node test, PGlite, Edge. Бодит Supabase ба физик төхөөрөмж тусдаа.|Node, native PostgreSQL, browser, Lighthouse нэмэв|npm test|dashboard|PG RLS|Hosted E2E ба төхөөрөмж|
+
+## 3.0 суурь хувилбар · өмнөх 70 шаардлагын нотолгоо
 
 VERIFIED нь зөвхөн мөрөнд тодорхойлсон локал хүрээнд хамаарна. PARTIAL нь боломж, баталгаа эсвэл хоёулаа дутуу. BLOCKED нь гадаад үйлчилгээ шаардана. Өмнөх тайлангийн тайлбарыг хүрээ тогтооход ашиглаж, шинэ нотолгоог тусад нь тэмдэглэв.
 
