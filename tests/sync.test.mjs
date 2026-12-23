@@ -21,6 +21,27 @@ function device(server,initial=fresh(),opts={}){const d={state:copy(initial),sto
 const user={id:'u1',email:'a@example.test'};
 const settle=()=>new Promise(r=>setTimeout(r,0));
 
+test('legacy device requires explicit owner consent and preserves the local copy',async()=>{
+ const server=fakeServer(),local=fresh();markLearned(local,'1',at);
+ const push=server.api.pushState;let transfers=0,attempts=0;
+ server.api.pushState=async(...args)=>{
+  attempts++;
+  if(!transfers)throw Object.assign(Error('device not active'),{code:'P0001'});
+  return push(...args);
+ };
+ server.api.transferDevice=async owner=>{assert.equal(owner,user.id);transfers++;};
+ const d=device(server,local);d.engine.setUser(user);await settle();
+ await d.engine.choose('use-device');
+ assert.equal(d.engine.snapshot().deviceBlocked,true);
+ await d.engine.syncNow();await d.engine.transferDevice('other');
+ assert.equal(attempts,1);assert.equal(transfers,0);assert.deepEqual(d.state,local);
+ await d.engine.transferDevice(user.id);
+ assert.equal(d.engine.snapshot().deviceBlocked,false);
+ assert.equal(d.status(),'needs-choice');
+ await d.engine.choose('use-device');
+ assert.equal(transfers,1);assert.equal(d.status(),'synced');assert.deepEqual(server.row.state,local);
+});
+
 test('first sign-in with local progress and an empty cloud asks before uploading, then verifies',async()=>{
  const server=fakeServer(),local=fresh();markLearned(local,'1',at);const d=device(server,local);
  d.engine.setUser(user);await d.engine.syncNow();
@@ -67,27 +88,49 @@ test('an invalid cloud document is never applied to the device',async()=>{
  server.row={state:{version:1,learned:{'no-such':{}}},revision:9,updated_at:''};const before=copy(d.state);
  await d.engine.syncNow();assert.equal(d.status(),'error');assert.deepEqual(d.state,before);
 });
-test('sign-out preserves the owner metadata so learning data never becomes unowned guest data',async()=>{
+test('forgetting the account link clears sync metadata but keeps learning data',async()=>{
  const server=fakeServer(),local=fresh();markLearned(local,'1',at);const d=device(server,local);d.engine.setUser(user);await d.engine.syncNow();await d.engine.choose('use-device');
- d.engine.forget();assert.equal(d.status(),'signed-out');assert.equal(JSON.parse(d.storage.getItem(SYNC_KEYS.META)).userId,user.id);assert.equal(d.engine.presyncState(),null);assert.ok(d.state.learned['1']);
+ d.engine.forget();assert.equal(d.status(),'signed-out');assert.equal(d.storage.getItem(SYNC_KEYS.META),null);assert.ok(d.state.learned['1']);
 });
 
-test('an account taken over by another device stops syncing and says why',async()=>{
- const server=fakeServer(),d=device(server);
- d.engine.setUser(user);await settle();await d.engine.syncNow();await settle();
- assert.equal(d.status(),'synced');
- // The same account signs in somewhere else; the database refuses this device's next push.
- server.api.pushState=async()=>{throw Error('device not active');};
- markLearned(d.state,'1',at);d.engine.markDirty();
- const before=d.timers.length;
- await d.engine.syncNow();await settle();
- assert.equal(d.status(),'device','the person has to choose, so the status says so');
- assert.equal(d.timers.length,before,'no retry is scheduled: retrying cannot win the account back');
- assert.equal(d.engine.snapshot().dirty,true,'the unsent change is still waiting on this device');
- // Taking the account back here makes the next sync go through, with nothing lost.
- server.api.pushState=fakeServer().api.pushState.bind(null);
- server.api.pushState=async(state,base)=>{server.row={state:copy(state),revision:(server.row?.revision??0)+1};return {status:'ok',revision:server.row.revision};};
- await d.engine.syncNow();await settle();
- assert.equal(d.status(),'synced');
- assert.ok(server.row.state.learned['1'],'the change made while locked out is uploaded');
+test('late cloud reads cannot switch the signed-out device back to synced',async()=>{
+ const server=fakeServer(),d=device(server),gate=Promise.withResolvers();
+ server.api.fetchState=()=>gate.promise;
+ d.engine.setUser(user);
+ const pending=d.engine.syncNow();
+ d.engine.forget();
+ const other=fresh();markLearned(other,'1',at);
+ gate.resolve({state:other,revision:1});
+ await pending;
+ assert.equal(d.status(),'signed-out');
+ assert.equal(d.state.learned['1'],undefined);
+ assert.equal(d.storage.getItem(SYNC_KEYS.META),null);
+});
+
+test('progress during first upload stays dirty and recovery copies follow account identity',async()=>{
+ const server=fakeServer(),local=fresh(),gate=Promise.withResolvers();
+ markLearned(local,'1',at);
+ const d=device(server,local),send=server.api.pushState;
+ server.api.pushState=async(...args)=>{await gate.promise;return send(...args);};
+ d.engine.setUser(user);await d.engine.syncNow();
+ const pending=d.engine.choose('use-device');
+ d.change(s=>markLearned(s,'2',at));
+ gate.resolve();await pending;
+ assert.ok(d.engine.hasUnsynced());
+ assert.equal(server.row.state.learned['2'],undefined);
+ await d.engine.syncNow();assert.ok(server.row.state.learned['2']);
+ d.engine.setUser({id:'u2'});await d.engine.syncNow();
+ assert.equal(d.engine.presyncState(),null);
+ assert.equal(d.engine.snapshot().verified,false);
+});
+
+test('a failed safety copy stops cloud replacement',async()=>{
+ const server=fakeServer(),local=fresh(),remote=fresh();
+ markLearned(local,'1',at);markLearned(remote,'2',at);
+ server.row={state:remote,revision:1};
+ const d=device(server,local);
+ d.engine.setUser(user);await d.engine.syncNow();
+ d.storage.setItem=()=>{throw Error('quota');};
+ await d.engine.choose('use-cloud');
+ assert.equal(d.status(),'error');assert.deepEqual(d.state,copy(local));
 });

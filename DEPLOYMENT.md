@@ -1,6 +1,14 @@
 # Deployment — Supabase + Vercel + PWA
 
-This is the exact path from this repository to a production URL. The steps marked **(you)** need your accounts. No credentials exist in the repo.
+## English Words 3.0 rollout gate
+
+The new arena, community and private-room migrations have been exercised locally. See [database sequence](docs/architecture/database.md) and [release checks](docs/implementation/blockers.md). Apply them on an isolated staging copy first. The existing production notes below record the older schema. Production migration, deployment and external AI activation require separate authorization.
+
+Cloud sign-in uses existing accounts. The Supabase project is shared, so its public sign-up configuration must be coordinated with the other apps that use it. For paid Axora courses, provision accounts through the approved checkout flow and check entitlements on the server before returning protected content. This repository serves its existing English course locally and has no Axora entitlement endpoint.
+
+Чансааны `20261209000100_english_words_leaderboard.sql` migration-ийг PGlite дээр шалгасан. Production-д ажиллуулахдаа тусдаа зөвшөөрөл авна. Оноо үүсгэх trusted backend-ийн гэрээ, серверийн түлхүүрийн хязгаарлалт болон хувийн өгөгдлийн дүрмийг [XP, шагнал ба чансаа](docs/gamification.md)-аас үзнэ.
+
+This is the exact path from this repository to a production URL. The steps marked **(you)** need your accounts. Nothing here has been deployed yet, and no credentials exist in the repo.
 
 ## Current production setup
 
@@ -11,13 +19,13 @@ This is the exact path from this repository to a production URL. The steps marke
 ## 0. What you need
 
 - A Supabase account (the free tier is enough) and a Vercel account, both signing in with GitHub.
-- The GitHub repo `Axora3/english_words` (already set as `origin`).
+- The GitHub repo `Axora3/english_words` (already set as `origin`). It is currently empty.
 - Node.js 20+ locally (`npm ci`, `npm test`, `npm run build`).
 
 ## 1. Create the Supabase project **(you)**
 
 1. At https://supabase.com/dashboard, click **New project**. Name it `english-words`, choose a region close to your users, and set a strong database password. Store that password in your password manager; the app never needs it.
-2. Open **SQL Editor → New query**. Paste the whole of `supabase/migrations/20261117000100_english_words_schema.sql` and click **Run**, then do the same with `supabase/migrations/20261118000100_english_words_community.sql` (the community layer: public stats, levels, coins and the one-device rule — it also replaces two functions from the first file, so run it second). The migration only creates objects; it never drops or alters existing data. It creates:
+2. Open **SQL Editor → New query**. Paste the whole of `supabase/migrations/20261117000100_english_words_schema.sql` and click **Run**. The migration only creates objects; it never drops or alters existing data. It creates:
    - the tables `ew_profiles`, `ew_learning_states` and `ew_cloud_backups`, with Row Level Security enabled on all three;
    - the functions `ew_push_learning_state` and `ew_delete_my_account`;
    - a trigger that keeps at most 30 backups per user. All names start with `ew_` and nothing is attached to `auth.users`, so the file is safe in a project shared with another app (it is installed in the shared "Axora3's Project", ref `wxirsnuyofgkrhjynasl`). Account deletion keeps a login that the other app still uses (`admin_users`).
@@ -78,20 +86,17 @@ Then open a pull request into `main` on GitHub. `main` currently only has the pr
 | Item | How to verify | Status |
 | --- | --- | --- |
 | Production build passes | `npm run build` (CI on Vercel) | ✅ locally |
-| Unit / integration tests | `npm test`: 92 tests, including migrations and RLS on real PostgreSQL (PGlite) | ✅ locally |
+| Unit / integration tests | `npm test` includes the migrations, score permissions and RLS on embedded PostgreSQL (PGlite) | ✅ locally |
 | Env vars configured | Vercel → Settings → Environment Variables | ⏳ you |
-| Migrations applied | Supabase → Table Editor shows 5 `ew_` tables, all marked "RLS enabled" | ⏳ you |
-| Leaderboard | Two accounts: each sees both public rows, neither can read the other's learning state | ⏳ after setup |
-| One active device | Sign in on a second device: the first stops syncing and offers "Use this device" | ⏳ after setup |
+| Migration applied | Supabase → Table Editor shows 3 tables, all marked "RLS enabled" | ⏳ you |
 | RLS verified on the real project | Sign in as two different test users; each sees only their own row | ⏳ after setup |
-| Auth flows | Sign up + confirm, sign in, magic link, reset password, sign out | ⏳ after setup |
+| Auth flows | Sign in as an existing account, magic link, reset password, sign out | ⏳ after setup |
 | Sync | Two browsers on one account: edit offline in both, reconnect, both changes present | ⏳ after setup |
 | Manifest / icons | Chrome DevTools → Application → Manifest shows no errors and installability passes | ⏳ on HTTPS URL |
 | Service worker | DevTools → Application → Service Workers: active, cache `english-words-shell-<hash>` | ✅ locally |
 | Offline | DevTools "Offline", reload: learn, review, grammar work | ✅ locally (server stopped) |
 | HTTPS | Automatic on Vercel | ⏳ |
 | Install on Android / iPhone / desktop | See README "Install the app" | ⏳ needs devices |
-| Windows 11 widget | Install in Edge, then `Windows + W` → Add widgets → "English Words — today" | ⏳ needs Windows 11 + Developer Mode |
 | Production URL | Opens, no console errors | ⏳ |
 
 ## 6. Recovery and backups

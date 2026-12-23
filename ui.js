@@ -1,6 +1,7 @@
 // English Words design-system components. Each helper returns an HTML string so it fits the
 // app's existing string-rendering architecture. Interactive behaviour stays in the action handlers.
 import {icon} from './icons.js';
+import {mascot} from './mascot.js';
 
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const attr=(name,value)=>value===undefined||value===null||value===false?'':value===true?` ${name}`:` ${name}="${esc(value)}"`;
@@ -79,7 +80,7 @@ export function quizOption({name,value,label,key,state='',disabled=false,checked
 }
 /** Feedback banner after an answer. */
 export function feedback(ok,title,body=''){
- return `<div class="feedback ${ok?'is-correct':'is-wrong'}" role="status">${icon(ok?'circle-check':'alert-circle')}<div><strong>${title}</strong>${body?`<p>${body}</p>`:''}</div></div>`;
+ return `<div class="feedback ${ok?'is-correct':'is-wrong'}" role="status">${icon(ok?'circle-check':'alert-circle')}<div><strong>${title}</strong>${body?`<p>${body}</p>`:''}</div>${mascot(ok?'correct':'encouraging')}</div>`;
 }
 /** Simple labelled bar chart. series: [{label, values:[...], tone}] ; columns: [{label, title}] */
 export function barChart(columns,series,{max,label='',current=-1,height=140}={}){

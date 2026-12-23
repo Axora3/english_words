@@ -15,7 +15,8 @@
     "@supabase/supabase-js": "2.118.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.14"
+    "@electric-sql/pglite": "0.5.14",
+    "esbuild": "0.28.2"
   },
   "description": "English Words — local-first bilingual English learning PWA with optional Supabase sync",
   "engines": {

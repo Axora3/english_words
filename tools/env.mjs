@@ -30,11 +30,11 @@ export function publicCloudConfig(env){
  let parsed;try{parsed=new URL(url);}catch{throw Error('SUPABASE_URL is not a valid URL.');}
  const local=['localhost','127.0.0.1'].includes(parsed.hostname);
  if(parsed.protocol!=='https:'&&!(local&&parsed.protocol==='http:'))throw Error('SUPABASE_URL must use https.');
- if(parsed.pathname!=='/'||parsed.search||parsed.hash)throw Error('SUPABASE_URL must be the project origin only, e.g. https://abcd.supabase.co');
+ if(parsed.username||parsed.password||parsed.pathname!=='/'||parsed.search||parsed.hash)throw Error('SUPABASE_URL must be the project origin only, e.g. https://abcd.supabase.co');
  if(/^sb_secret_/i.test(key))throw Error('Refusing to expose a Supabase secret key in the browser. Use the publishable/anon key.');
  const role=jwtRole(key);
- if(role&&role!=='anon')throw Error(`Refusing to expose a Supabase key with role "${role}" in the browser. Use the anon/publishable key.`);
- if(!role&&!/^sb_publishable_/.test(key))throw Error('SUPABASE_ANON_KEY does not look like a Supabase anon or publishable key.');
+ if(role&&role!=='anon')throw Error(`Refusing to expose a Supabase key with role "${role==='service_role'?role:'non-public'}" in the browser. Use the anon/publishable key.`);
+ if(!role&&!/^sb_publishable_[\w-]+$/.test(key))throw Error('SUPABASE_ANON_KEY does not look like a Supabase anon or publishable key.');
  return {url:parsed.origin,anonKey:key};
 }
 

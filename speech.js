@@ -21,7 +21,7 @@ export function createSpeechPractice({ scope = globalThis, onChange }) {
     token++;
     clearTimeout(timeout);
     if (recognizer) {
-      recognizer.onresult = recognizer.onerror = recognizer.onend = null;
+      recognizer.onstart = recognizer.onspeechend = recognizer.onresult = recognizer.onerror = recognizer.onend = null;
       try { recognizer.abort(); } catch { /* The browser may already have ended this session. */ }
     }
     recognizer = null;
@@ -55,9 +55,11 @@ export function createSpeechPractice({ scope = globalThis, onChange }) {
       };
       engine.onerror = event => finish({ status: 'error', error: event.error });
       engine.onend = () => finish({ status: 'error', error: 'no-speech' });
+      engine.onstart = () => { if (current === token) onChange({status:'listening'}); };
+      engine.onspeechend = () => { if (current === token) onChange({status:'processing'}); };
+      onChange({status:'requesting'});
       engine.start();
       if (current !== token) return;
-      onChange({ status: 'listening' });
       timeout = setTimeout(() => finish({ status: 'error', error: 'no-speech' }), 15000);
     } catch {
       stop(true);

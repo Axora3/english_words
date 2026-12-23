@@ -22,9 +22,18 @@ export function createWidgetModel() {
     const remaining = entries.filter(entry => !state.learned[entry.id]);
     const active = remaining.find(entry => entry.at <= now.getTime());
     const next = remaining.find(entry => entry.at > now.getTime());
+    const history=Object.values(state.learned);
+    const dates=new Set(history.map(item=>dayKey(new Date(item.learnedAt))));
+    const cursor=new Date(now);
+    if(!dates.has(dayKey(cursor)))cursor.setDate(cursor.getDate()-1);
+    let streak=0;
+    while(dates.has(dayKey(cursor))){streak++;cursor.setDate(cursor.getDate()-1);}
+    const base=words.filter(word=>!word.id.startsWith('custom-'));
+    const ordinal=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
     const tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate()+1); tomorrow.setHours(0,0,0,0);
     return {
       day:dayKey(now), status:active ? 'ready' : remaining.length ? 'waiting' : 'done',
+      streak, due:history.filter(item=>item.dueAt<=now.getTime()).length, daily:base[ordinal%base.length],
       word:active ? words.find(word => word.id === active.id) : null,
       done:day.ids.filter(id => Boolean(state.learned[id])).length, total:day.ids.length,
       nextAt:next?.at || null,

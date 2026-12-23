@@ -77,39 +77,50 @@ export async function runScriptableWidget(seed, model) {
     }
     current=model.view(state,words);save();
     const widget = new ListWidget();
-    widget.backgroundColor=new Color('0b1020');widget.setPadding(13,15,12,15);
+    const palette = state.settings.theme==='dark'
+      ? {background:'223628',ink:'fff4d6',accent:'cae987',secondary:'d1dabe',button:'334e36'}
+      : {background:'fff7df',ink:'263821',accent:'386323',secondary:'526346',button:'e6efc7'};
+    widget.backgroundColor=new Color(palette.background);widget.setPadding(13,15,12,15);
     widget.url=current.word?link('speak',current.word.id,current.day):link('menu');
     // iOS decides the actual refresh time; this is only the earliest requested date.
     widget.refreshAfterDate=new Date(Math.min(Date.now()+15*60000,Math.max(Date.now()+60000,current.refreshAt)));
     const small=config.widgetFamily==='small';
-    const text=(container,value,size,color='f4f6fb',bold=false,limit=1)=>{
+    const text=(container,value,size,color=palette.ink,bold=false,limit=1)=>{
       const item=container.addText(value);item.font=bold?Font.boldSystemFont(size):Font.systemFont(size);
       item.textColor=new Color(color);item.lineLimit=limit;item.minimumScaleFactor=.65;return item;
     };
     const header=widget.addStack();header.layoutHorizontally();header.centerAlignContent();
-    text(header,'ENGLISH WORDS',9,'a79dff',true);header.addSpacer();
-    text(header,`${current.done}/${current.total}`,10,'9aa3c0',true);
+    if(header.addImage && typeof Image!=='undefined'){
+      const avatar=header.addImage(Image.fromData(Data.fromBase64String('iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADaklEQVR42u1XT0gUURwW5t+zXbctOnQo8eAhzMBcNKSkjTKELKRCQqi2g6IUVlaaaOsu2hYS5J8yWyEP0SE62KUOXfbSwS6K1CG67EG6FLKHxOsvvjfzxrfbzjqzdnTgY2fe/H7f+35/3nuzJSXbl8OVUFhFQmE1W+QIJhQWTiisFfdeHOcSCiMLaZAUMXksobCMxJNxFZDlSLFKgwaadBrZYxNEvAYA/55hlW72a4Jn3o3zUnyfQTceqRSZUKnzicqJLBFhF/63YNvXpnP/5jcq55I4gpsRcGM47f6qcIBksFEX5Qhu4p8ZqjOofdr0939XuBDXQcgC4AyACCRWGiMFfNFsPOWVnxXb31MW8wkAaj4pPK0oUQHfeZQP0Qu/vYsK57IySG56ICMEVKWULBFdo6qIosJhyVH/WZ3qP2z4HHtv9oCVvSU3AlJYAXBC7WUBeI5WGyCKOTUf0o+ohQ9Kd7tHE8Kful6GWD4QIZMdnVXpwWEu4A+E5mB1ZBejy8NaVtnAgaZ0ypzTDmj3wcVZlU4MatRfbpKM+sw9AjWFDYB7jOEdL0O5QU33NR49MmJNPudlF0uBrLfL3kB4FEglRBUCbETE8I2bwjOuopcE1HDVGiN0NaLYbOJcwAe+VvTRYg6R3yAQvVAM4GuJSHs9jGIowVYml0VYvRHzIiCNxpKJLo0rdGFSoc4x58nwDjawlcfFNu6p/nc6s+sOYqA3rlF06N+euBfX+DthJ78Dl9ULro5jfEDYzsnrBq00llH3Q5M8dd5HVL2T1msDtNzs58A9xvAONrBdPRKgj+07bB63p2mWgIVz5mTAr4YAfTvtt5/XagP0qoNxrFkCANjAVjyDoygBaB5Bkg8iWjkrTgCXFwH8ULl7RcvKQD6kj5dxFLL5cdLPuVx9jOQeSGi2dSm98sRuxoDHfeY2DU4vyzAsjlY0YS7plxYfRQd0/ivf59q97jA5XKff6cMSUWAlyORotLdXSznkphNpn7pm0OAp3ftBlPfz/IBBw206TXYbfGlhAgDlwXLD/WLYR+/OlNJUi0Ez9YySIUbPKrcwufydN7GfZUAoMFPHaDxs0POGjbF8mDnEFpIhD6eg05UMscjLWvaz0GQCLw6ylekqNvZfJs4jJJgMsTAEJUMsJqEV49t/aIu5/gKHWb01mmSGAAAAAABJRU5ErkJggg==')));
+      avatar.imageSize=new Size(18,18);
+      header.addSpacer(4);
+    }
+    text(header,'English Words',10,palette.accent,true);header.addSpacer();
+    if(!small)text(header,(state.settings.language==='mn'?`${current.streak} өдөр · ${current.due} давтах`:`${current.streak} days · ${current.due} due`)+'   ',10,palette.secondary);
+    text(header,`${current.done}/${current.total}`,10,palette.secondary,true);
     widget.addSpacer(small?8:6);
     if (current.word) {
-      text(widget,`${current.word.level} · ${t.ready}`,9,'40d9b0',true);
+      text(widget,`${current.word.level} · ${t.ready}`,9,palette.accent,true);
       widget.addSpacer(4);
-      text(widget,current.word.word,small?24:27,'f4f6fb',true);
-      text(widget,current.word.ipa,9,'9aa3c0');
+      text(widget,current.word.word,small?24:27,palette.ink,true);
+      text(widget,current.word.ipa,9,palette.secondary);
       widget.addSpacer(4);
-      text(widget,current.word.translation,small?11:12,'40d9b0',false,2);
+      text(widget,current.word.translation,small?11:12,palette.accent,false,2);
       widget.addSpacer();
       if (!small) {
         const row=widget.addStack();row.layoutHorizontally();row.spacing=10;
-        for (const [label,action,color] of [[t.listen,'speak','a79dff'],[t.learned,'learn','40d9b0']]) {
+        for (const [label,action] of [[t.listen,'speak'],[t.learned,'learn']]) {
           const button=row.addStack();button.setPadding(6,10,6,10);button.cornerRadius=10;
-          button.backgroundColor=new Color('171e32');button.url=link(action,current.word.id,current.day);
-          text(button,label,10,color,true);
+          button.backgroundColor=new Color(palette.button);button.url=link(action,current.word.id,current.day);
+          text(button,label,10,palette.accent,true);
         }
-      } else text(widget,t.tap,8,'9aa3c0');
+      } else text(widget,state.settings.language==='mn'?`${current.streak} өдөр · ${current.due} давтах`:`${current.streak} days · ${current.due} due`,10,palette.secondary);
     } else {
-      text(widget,t[current.status],9,'a79dff',true);widget.addSpacer(10);
-      text(widget,current.status==='waiting'?time(current.nextAt):'✓',small?29:36,'f4f6fb',true);
-      widget.addSpacer(6);text(widget,current.status==='waiting'?t.later:t.finished,12,'9aa3c0',false,2);
+      text(widget,t[current.status],9,palette.accent,true);widget.addSpacer(10);
+      text(widget,current.status==='waiting'?time(current.nextAt):'✓',small?29:36,palette.ink,true);
+      widget.addSpacer(6);
+      text(widget,current.daily?(state.settings.language==='mn'?'Өдрийн үг · ':'Today · ')+current.daily.word:t.finished,12,palette.secondary,false,2);
+      if(current.daily)text(widget,current.daily.translation,11,palette.accent);
     }
     Script.setWidget(widget);
     if (!config.runsInWidget && showPreview) await widget.presentMedium();

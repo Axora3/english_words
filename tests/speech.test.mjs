@@ -28,14 +28,19 @@ test('recognition results, errors, cancellation and stale events are handled wit
   }
   const practice = createSpeechPractice({ scope: { SpeechRecognition: Recognition }, onChange: result => changes.push(result) });
   practice.start('hello');
+  assert.equal(changes.at(-1).status, 'requesting');
+  engines[0].onstart();
   assert.equal(practice.isListening(), true);
   const staleResult = engines[0].onresult;
   engines[0].onresult({ results: [[{ transcript: 'Hello.' }]] });
   assert.deepEqual(changes.at(-1), { status: 'result', transcript: 'Hello.', matched: true });
   assert.equal(practice.isListening(), false);
   practice.start('world');
+  engines[1].onstart();
   staleResult({ results: [[{ transcript: 'hello' }]] });
   assert.equal(changes.at(-1).status, 'listening');
+  engines[1].onspeechend();
+  assert.equal(changes.at(-1).status, 'processing');
   engines[1].onerror({ error: 'not-allowed' });
   assert.equal(changes.at(-1).error, 'not-allowed');
   practice.start('again');

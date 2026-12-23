@@ -40,7 +40,11 @@ const rank={A1:0,A2:1,B1:2,B2:3,C1:4,C2:5};
 /** Easiest first: CEFR level, then alphabetical. Daily words therefore start at A1. */
 /** The 30 hand-written rows on their own: tools/import-words.mjs checks new words against these. */
 export const curatedWords=rows.map((r,i)=>entry(String(i+1),r,split));
-export const baseWords=[...curatedWords,...extraRows.map((r,i)=>entry('w'+(i+1),r,keep))]
+// Preserve the 3.1 starter schedule and illustrated lessons. The additional
+// dictionary entries retain their production IDs and CEFR ordering.
+export const baseWords=curatedWords;
+const additional=extraRows.map((r,i)=>entry('w'+(i+1),r,keep))
  .sort((a,b)=>(rank[a.level]??9)-(rank[b.level]??9)||a.word.localeCompare(b.word,'en')||a.pos.localeCompare(b.pos));
-export const words=[...baseWords];
-export function setCustomWords(custom=[]){words.splice(0,words.length,...baseWords,...custom);}
+export const libraryWords=[...baseWords,...additional];
+export const words=[...libraryWords];
+export function setCustomWords(custom=[]){words.splice(0,words.length,...libraryWords,...custom);}

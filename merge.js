@@ -66,6 +66,10 @@ export function mergeStates(baseState,localState,remoteState){
  A.goals=fieldwise(bl.goals,la.goals,ra.goals);
  A.reminders=fieldwise(bl.reminders,la.reminders,ra.reminders);
  A.achievements={...ra.achievements};for(const [k,v] of Object.entries(la.achievements))A.achievements[k]=has(A.achievements,k)?Math.min(A.achievements[k],v):v;
+ if(la.stories||ra.stories){
+  A.stories={...ra.stories};
+  for(const [id,at] of Object.entries(la.stories||{}))A.stories[id]=Math.min(at,A.stories[id]??at);
+ }
  A.challenges={...clone(ra.challenges)};for(const [k,v] of Object.entries(la.challenges)){const o=A.challenges[k];A.challenges[k]=!o||(v.claimedAt!==null&&(o.claimedAt===null||v.claimedAt<o.claimedAt))?clone(v):o;}
  A.searchHistory=[...new Set([...la.searchHistory,...ra.searchHistory])].slice(0,12);
  A.recentWords=[...new Set([...la.recentWords,...ra.recentWords])].slice(0,12);
@@ -81,4 +85,4 @@ export function mergeStates(baseState,localState,remoteState){
 
 /** Small summary used for migration previews and verification. */
 export function stateSummary(state){const s=normalize(state||emptyState()),a=s.advanced;return {learned:Object.keys(s.learned).length,reviews:s.reviews.length,tests:s.tests.length,favorites:s.favorites.length,grammar:Object.keys(s.grammar?.completed||{}).length,collections:a.collections.length,customWords:a.customWords.length,practice:a.practice.length+a.writing.length+a.speaking.length};}
-export function hasLearningData(state){const x=stateSummary(state);return Object.values(x).some(Boolean)||Boolean(state?.grammar);}
+export function hasLearningData(state){const x=stateSummary(state);return Object.values(x).some(Boolean)||Boolean(state?.grammar)||Boolean(Object.keys(state?.advanced?.stories||{}).length);}

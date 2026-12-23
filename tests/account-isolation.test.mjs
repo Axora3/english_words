@@ -32,9 +32,9 @@ test('two accounts in the same browser keep learning, favorites and cloud rows s
  d.select(B);await d.engine.syncNow();assert.deepEqual(Object.keys(d.state.learned),['w2']);
 });
 test('legacy progress with no owner is preserved but never attached to a new account',()=>{
- const storage=memory(),raw=JSON.stringify(learned('private-old-word'));storage.setItem('lexi-v1',raw);
+ const storage=memory(),raw=JSON.stringify(learned('w1'));storage.setItem('lexi-v1',raw);
  const accounts=createAccountStorage({storage,validate:validBackup});
- assert.deepEqual(accounts.select(B.id).learned,{});assert.deepEqual(accounts.select(null).learned,{});
+ assert.deepEqual(accounts.select(B.id).learned,{});assert.ok(accounts.select(null).learned.w1,'unowned progress remains available to the guest');
  assert.equal(storage.getItem('lexi-v1'),raw);
 });
 test('legacy metadata can recover its own account without exposing it to a different account',()=>{

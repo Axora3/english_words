@@ -1,0 +1,9 @@
+# Local rewards
+
+Each of the nine stories adds 20 XP for its first correct completion. A merged backup keeps one timestamp per story. Seasonal challenge claims grant one cape and one room ornament for each of five themes. These ten additional items have zero-cost receipts and cannot be bought through the shop.
+
+`xpEvents` in `gamification.js` rebuilds XP from saved learning events. Each event has a stable key, event time and point value. A new word earns 10, a grammar lesson 30, a correct review 5, correct practice 15 and a completed daily test 25. Claimed daily challenges use their configured points. Review, practice and test duplicate windows follow the UTC date in the existing engine. A level spans 50 XP.
+
+`wallet` in `rabbit-world.js` computes available cosmetic coins as the integer part of XP divided by five, less receipt costs, with a floor of zero. Spending leaves learning XP intact. Restoring older learning data can reduce available coins, while existing local receipts remain. Each of the 14 catalog items has a unique ID. Receipts record a stable purchase ID, cost and timestamp. A purchase requires an explicit preview followed by confirmation, sufficient funds, an unlocked tier and no existing receipt for the item.
+
+`createRabbitUI` serializes mutations using a Web Lock on the account-scoped local storage key, reloads the latest document inside the lock and saves the complete updated document in one write. A repeated buy cannot create another receipt. Storage or lock failure displays an error. The app requires Web Locks for writes. The key is `ew-rabbit-v1:<account ID>` or `ew-rabbit-v1:guest`. Guest and account inventories are separate on a shared device. Local coins and receipts are device data outside cloud learning backups. Cross-device inventory reconciliation, trusted purchases and a multi-device transaction ledger are pending. These coins have no cash value or influence over ranked results.

@@ -1,0 +1,7 @@
+# Rabbit companion
+
+`mascot.js` supplies the original green rabbit, cream face, yellow inner ears and scarf. `rabbit-world-art.js` layers owned accessories over the same character. The profile at `#rabbit` saves a name, resting pose and backdrop. The shop preview shows wearable items before purchasing. The inventory can equip or remove each owned accessory.
+
+`createRabbitUI` enhances the dashboard, practice, listening, writing, grammar and voice scene illustrations with a keyboard-operable greeting. The rabbit responds with a happy expression. After 45 seconds of inactivity the companion can fall asleep. Returning to the tab greets the learner. Scoped CSS respects reduced motion and the application motion preference. A route change clears the pending animation timer. `moodAfter` maps lesson, audio, microphone, battle, feedback and level events to existing poses. It ignores an audio-end event while speaking and a microphone-stop event while listening.
+
+Event availability depends on each screen emitting the matching signal. Some reactions reuse poses. Dedicated walking, decorating and shopping poses and a full set of battle animations remain pending. Cosmetic preferences are local to the browser and profile.

@@ -31,6 +31,10 @@ test('offline navigation serves the cached app; cross-origin and non-GET request
  ev=event({request:req('/#review','navigate')});sw.handlers.fetch(ev.e);assert.equal(await (await ev.done()).text(),'cached:./index.html');
  ev=event({request:req('/grammar-data.js')});sw.handlers.fetch(ev.e);assert.equal(await (await ev.done()).text(),'cached:./grammar-data.js');
  ev=event({request:req('/rest/v1/learning_states','cors','GET','https://abcd.supabase.co')});sw.handlers.fetch(ev.e);assert.equal(ev.done(),undefined,'Supabase requests go straight to the network, uncached');
+
+ for(const path of ['/api/account','/app.js?session=example','/config.js?private=1']){
+  ev=event({request:req(path)});sw.handlers.fetch(ev.e);assert.equal(ev.done(),undefined);
+ }
  ev=event({request:req('/app.js','cors','POST')});sw.handlers.fetch(ev.e);assert.equal(ev.done(),undefined);
 });
 test('activation deletes caches from older versions only',async()=>{
@@ -41,6 +45,18 @@ test('the precache list is generated from real files and covers every shipped mo
  const files=await shellFiles(rootPath);for(const f of files)await readFile(new URL(f,root));
  const modules=(await readdir(root)).filter(f=>f.endsWith('.js')&&f!=='sw.js');assert.deepEqual(modules.filter(f=>!files.includes(f)),[]);
  assert.notEqual(await contentVersion(rootPath,files),await contentVersion(rootPath,files,'changed'),'cache version changes with content');
+});
+test('locally hosted Onest Variable and the narrow IPA fallback are in the offline shell',async()=>{
+ const files=await shellFiles(rootPath);
+ const expected=['onest-latin','onest-latin-ext','onest-cyrillic','onest-cyrillic-ext','noto-sans-ipa'];
+ for(const name of expected){
+  const path=`assets/fonts/${name}.woff2`;
+  assert.ok(files.includes(path),path);
+  assert.equal((await readFile(new URL(path,root))).toString('ascii',0,4),'wOF2');
+ }
+ const fonts=await readFile(new URL('fonts.css',root),'utf8');
+ assert.doesNotMatch(fonts,/https?:\/\//);
+ assert.match(fonts,/font-weight: 400 700/);
 });
 test('manifest is installable: standalone, scoped, with 192/512 and maskable PNG icons that exist',async()=>{
  const m=JSON.parse(await readFile(new URL('manifest.webmanifest',root),'utf8'));
@@ -58,13 +74,14 @@ test('public cloud config accepts only the URL and anon/publishable key, never s
  assert.throws(()=>publicCloudConfig({SUPABASE_URL:'https://abcd.supabase.co',SUPABASE_ANON_KEY:'sb_secret_abc'}),/secret key/);
  assert.throws(()=>publicCloudConfig({SUPABASE_URL:'http://abcd.supabase.co',SUPABASE_ANON_KEY:jwt('anon')}),/https/);
  assert.throws(()=>publicCloudConfig({SUPABASE_URL:'https://abcd.supabase.co'}),/both/);
+ assert.throws(()=>publicCloudConfig({SUPABASE_URL:'https://example:example@abcd.supabase.co',SUPABASE_ANON_KEY:'sb_publishable_example'}));
  assert.match(configModule({url:'',anonKey:''}),/export const cloudConfig=\{"url":"","anonKey":""\}/);
  assert.equal(typeof readEnv(rootPath,{}),'object');
 });
 test('index.html declares the manifest, iOS meta, icons and a CSP that only allows Supabase as an external origin',async()=>{
  const html=await readFile(new URL('index.html',root),'utf8');
  for(const s of ['rel="manifest"','apple-touch-icon','apple-mobile-web-app-capable','viewport-fit=cover','theme-color'])assert.ok(html.includes(s),s);
- const csp=html.match(/Content-Security-Policy" content="([^"]+)"/)[1];assert.match(csp,/script-src 'self';/);assert.match(csp,/connect-src 'self' https:\/\/\*\.supabase\.co;/);assert.doesNotMatch(csp,/unsafe-eval/);
+ const csp=html.match(/Content-Security-Policy" content="([^"]+)"/)[1];assert.match(csp,/script-src 'self';/);assert.match(csp,/connect-src 'self' https:\/\/\*\.supabase\.co wss:\/\/\*\.supabase\.co;/);assert.doesNotMatch(csp,/unsafe-eval/);
 });
 test('committed cloud-config.json is used only when its key is filled, and never with a secret key',async()=>{
  const {mkdtemp,writeFile}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
