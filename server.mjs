@@ -1,3 +1,4 @@
+import {approvedFiles} from './tools/eash-assets.mjs';
 // Local development server (127.0.0.1 only). Serves the source tree plus three generated resources:
 // /config.js (public cloud config from .env.local), /sw.js (service worker with precache list) and
 // /vendor/supabase.js (the pinned official client from node_modules).
@@ -8,12 +9,12 @@ import {resolve,extname,join} from 'node:path';
 import {readEnv,publicCloudConfig,configModule} from './tools/env.mjs';
 import {shellFiles,contentVersion,renderServiceWorker} from './tools/app-files.mjs';
 const root=process.cwd(),port=Number(process.env.PORT||5173);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.json':'application/json; charset=utf-8','.ttf':'font/ttf','.woff2':'font/woff2','.png':'image/png','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
+const types={'.webp':'image/webp','.pdf':'application/pdf','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.json':'application/json; charset=utf-8','.ttf':'font/ttf','.woff2':'font/woff2','.png':'image/png','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
 const headers=type=>({'Content-Type':type,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
 const VENDOR=join(root,'node_modules/@supabase/supabase-js/dist/umd/supabase.js');
 function config(){try{return configModule(publicCloudConfig(readEnv(root)));}catch(error){console.warn('Cloud sync disabled:',error.message);return configModule({url:'',anonKey:''});}}
 async function serviceWorker(){const files=await shellFiles(root),extra=config();return renderServiceWorker(await readFile(join(root,'sw.js'),'utf8'),{version:'dev-'+await contentVersion(root,files,extra),mode:'dev',files:[...files,'config.js','vendor/supabase.js']});}
-const publicFiles=new Set([...await shellFiles(root),'widgets/English Words.js']);
+const publicFiles=new Set([...await approvedFiles(),...await shellFiles(root),'widgets/English Words.js']);
 let assistant;
 const server=http.createServer(async(req,res)=>{try{
  const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);

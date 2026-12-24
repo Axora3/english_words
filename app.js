@@ -9,6 +9,7 @@ import {recordGrammarMistakes} from './mistakes.js';
 import {advancedReminders} from './daily-challenge.js';
 import {updateAchievements} from './achievements.js';
 import {PlatformUI,platformRoutes} from './platform-ui.js';
+import {eashView} from './eash.js';
 import {languagesView} from './languages.js';
 import {mascot} from './mascot.js';
 import {rewardSummary,availableAvatars} from './gamification.js';
@@ -84,7 +85,7 @@ function render(){
   render.levelTimer=setTimeout(()=>alert.replaceChildren(),3800);
  }
  observedLevel=reward.level;
- const views={...Object.fromEntries(platformRoutes.map(name=>[name,()=>platform.view(name)])),widget:()=>widgetPage(state,{t,esc,timeLabel},widgetSize),library:()=>platform.dictionary(),grammar:()=>grammarPage(state,{t,esc,dateLabel,level:grammarLevel}),dashboard:()=>homeView(state,today(),{t,timeLabel,dateLabel,countdown,persist,byId,locale:locale(),displayName,reward,avatar}),profile:()=>profileView(state,{reward,account:sessionUser,displayName,localName,avatar,available,t}),leaderboard:()=>leaderboard.view({language:state.settings.language,user:sessionUser,configured:cloudEnabled,online:navigator.onLine,reward,streak:streak(state)}),languages:()=>languagesView(state),learn:()=>learnView(ctx()),speaking:()=>speakingView(ctx(),location.hash.split('/')[1]),review:()=>reviewView(ctx()),test:()=>testView(ctx()),favorites:()=>wordListView(ctx(),true),history:()=>wordListView(ctx(),false),statistics:()=>platform.progress.overview(),settings:settingsPage,account:()=>accountUI.view(),notifications:notificationsPage,results:()=>resultsView(ctx()),details:()=>detailView(ctx())};
+ const views={eash:()=>eashView(sessionUser?.id,state.settings.language),...Object.fromEntries(platformRoutes.map(name=>[name,()=>platform.view(name)])),widget:()=>widgetPage(state,{t,esc,timeLabel},widgetSize),library:()=>platform.dictionary(),grammar:()=>grammarPage(state,{t,esc,dateLabel,level:grammarLevel}),dashboard:()=>homeView(state,today(),{t,timeLabel,dateLabel,countdown,persist,byId,locale:locale(),displayName,reward,avatar}),profile:()=>profileView(state,{reward,account:sessionUser,displayName,localName,avatar,available,t}),leaderboard:()=>leaderboard.view({language:state.settings.language,user:sessionUser,configured:cloudEnabled,online:navigator.onLine,reward,streak:streak(state)}),languages:()=>languagesView(state),learn:()=>learnView(ctx()),speaking:()=>speakingView(ctx(),location.hash.split('/')[1]),review:()=>reviewView(ctx()),test:()=>testView(ctx()),favorites:()=>wordListView(ctx(),true),history:()=>wordListView(ctx(),false),statistics:()=>platform.progress.overview(),settings:settingsPage,account:()=>accountUI.view(),notifications:notificationsPage,results:()=>resultsView(ctx()),details:()=>detailView(ctx())};
  for(const name of rabbitRoutes)views[name]=()=>rabbitUI.view(name);
  for(const name of communityRoutes)views[name]=()=>community.view(routeTitle(name,state,t),cloudEnabled);
  for(const name of ['weekly','certificates','season'])views[name]=()=>reports.view(name);

@@ -1,0 +1,1382 @@
+[
+ {
+  "year": 2015,
+  "subject": -1,
+  "variant": "—",
+  "title": "2015 ОНЫ ЭЕШ-Н ТЕСТ ДААЛГАВРЫН ТҮЛХҮҮР",
+  "url": "https://www.eec.mn/post/549",
+  "kind": "key",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2015,
+  "subject": 10,
+  "variant": "—",
+  "title": "МХБ ШАЛГАЛТ – 2015 СЭДЭВ ДААЛГАВАР",
+  "url": "https://www.eec.mn/post/559",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 10,
+  "variant": "A",
+  "title": "Монгол хэл бичгийн шалгалт-2016 Хувилбар-А",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/11/11-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 10,
+  "variant": "B",
+  "title": "Монгол хэл бичгийн шалгалт-2016 Хувилбар-В",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/11/11-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 10,
+  "variant": "D",
+  "title": "Монгол хэл бичгийн шалгалт-2016",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/11/11-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 10,
+  "variant": "C",
+  "title": "Монгол хэл бичгийн шалгалт-2016",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/11/11-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 1,
+  "variant": "B",
+  "title": "Монгол хэлний хичээлийн даалгавар Хувилбар-В",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/2/2-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 3,
+  "variant": "A",
+  "title": "Физикийн хичээлийн даалгавар",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/7/7-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 3,
+  "variant": "B",
+  "title": "Физикийн хичээлийн даалгавар",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/7/7-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 6,
+  "variant": "C",
+  "title": "Нийгмийн ухааны хичээлийн даалгавар-2016",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/3/3-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": -1,
+  "variant": "—",
+  "title": "ЭЕШ · Хариултын түлхүүр",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/tulhuur2016.pdf",
+  "kind": "key",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 7,
+  "variant": "C",
+  "title": "Монгол улсын түүх хичээлийн даалгавар Хувилбар-С",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/10/10-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 7,
+  "variant": "B",
+  "title": "Монгол улсын түүх хичээлийн даалгавар Хувилбар-В",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/10/10-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 7,
+  "variant": "A",
+  "title": "Монголын улсын түүх хичээлийн даалгавар Хувилбар-А",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/10/10-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 7,
+  "variant": "D",
+  "title": "Монголын улсын түүх хичээлийн даалгавар Хувилбар-D",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/10/10-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 0,
+  "variant": "B",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/1/1-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 0,
+  "variant": "C",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/1/1-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 1,
+  "variant": "A",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/2/2-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 1,
+  "variant": "C",
+  "title": "Хувилбар С - Монгол хэл Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/2/2-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 1,
+  "variant": "D",
+  "title": "Хувилбар D - Монгол хэл Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/2/2-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 10,
+  "variant": "A",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/11/11-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 2,
+  "variant": "D",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/4/4-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": -1,
+  "variant": "—",
+  "title": "ЭЕШ · Хариултын түлхүүр",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/tulhuur2017.pdf",
+  "kind": "key",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 2,
+  "variant": "C",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/4/4-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 3,
+  "variant": "A",
+  "title": "Хувилбар А - Физик Элсэлтийн ерөнхий шалгалт-2017 | он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/7/7-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 3,
+  "variant": "D",
+  "title": "Хувилбар D - Физик Элсэлтийн ерөнхий шалгалт-2017 | он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/7/7-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 3,
+  "variant": "C",
+  "title": "Хувилбар C - Физик Элсэлтийн ерөнхий шалгалт-2017 | он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/7/7-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 3,
+  "variant": "B",
+  "title": "Хувилбар B - Физик Элсэлтийн ерөнхий шалгалт-2017 | он None",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/7/7-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 4,
+  "variant": "A",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/9/9-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 4,
+  "variant": "B",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/9/9-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 4,
+  "variant": "D",
+  "title": "Хувилбар D - Хими Эсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/9/9-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 5,
+  "variant": "B",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/8/8-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 5,
+  "variant": "D",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/8/8-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 5,
+  "variant": "C",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/8/8-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 7,
+  "variant": "C",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/10/10-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 7,
+  "variant": "A",
+  "title": "Хувилбар А - Монгол Улсын түүх",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/10/10-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 7,
+  "variant": "B",
+  "title": "Хувилбар В - Монгол Улсын түүх Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/10/10-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 7,
+  "variant": "D",
+  "title": "Хувилбар D - Монгол Улсын түүх Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/10/10-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 9,
+  "variant": "A",
+  "title": "Хувилбар А - Орос хэл",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/5/5-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 9,
+  "variant": "D",
+  "title": "Хувилбар D - Орос хэл",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/5/5-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 9,
+  "variant": "C",
+  "title": "Хувилбар C - Орос хэл",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/5/5-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 10,
+  "variant": "—",
+  "title": "МОНГОЛ ХЭЛ БИЧГИЙН ШАЛГАЛТ- СОНСОХ ДААЛГАВАР",
+  "url": "https://eyesh.eec.mn/uploads/files/Sonsoh/2017/mhel1/15.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 10,
+  "variant": "—",
+  "title": "МОНГОЛ ХЭЛ БИЧГИЙН ШАЛГАЛТ- СОНСОХ ДААЛГАВАР",
+  "url": "https://eyesh.eec.mn/uploads/files/Sonsoh/2017/mhel1/6.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2020,
+  "subject": -1,
+  "variant": "—",
+  "title": "2020 оны ЭЕШ-н блюпринт",
+  "url": "https://www.eec.mn/post/588",
+  "kind": "blueprint",
+  "http": 404,
+  "snapshot": "https://web.archive.org/web/20260513041030/https://www.eec.mn/post/588",
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 1,
+  "variant": "—",
+  "title": "2022 он Элсэлтийн ерөнхий шалгалт “МОНГОЛ ХЭЛ” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/2220",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 1,
+  "variant": "C",
+  "title": "Хувилбар C Монгол хэл",
+  "url": "https://www.eec.mn/wp-content/uploads/2022/08/C-22..pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 2,
+  "variant": "—",
+  "title": "2022 он Элсэлтийн ерөнхий шалгалт “АНГЛИ ХЭЛ” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/2213",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 2,
+  "variant": "D",
+  "title": "Хувилбар-D Англи хэл",
+  "url": "https://eec.mn/wp-content/uploads/2022/08/English-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "snapshot": "https://web.archive.org/web/20251214113044/https://eec.mn/wp-content/uploads/2022/08/English-D.pdf",
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 3,
+  "variant": "—",
+  "title": "2022 он Элсэлтийн ерөнхий шалгалт “ФИЗИК” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/2184",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 5,
+  "variant": "—",
+  "title": "2022 он Элсэлтийн ерөнхий шалгалт “БИОЛОГИ” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/2191",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 5,
+  "variant": "D",
+  "title": "Хувилбар D Биологи",
+  "url": "https://eec.mn/wp-content/uploads/2022/08/%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 5,
+  "variant": "C",
+  "title": "Хувилбар C Биологи",
+  "url": "https://www.eec.mn/wp-content/uploads/2022/08/%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 5,
+  "variant": "B",
+  "title": "Хувилбар В Биологи",
+  "url": "https://eec.mn/wp-content/uploads/2022/08/%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 5,
+  "variant": "A",
+  "title": "Хувилбар А Биологи",
+  "url": "https://eec.mn/wp-content/uploads/2022/08/%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 6,
+  "variant": "B",
+  "title": "Нийгэм судлал Хувилбар B",
+  "url": "https://eec.mn/wp-content/uploads/2022/08/2022-niigem-B-%D1%8D%D1%85-%D0%BC%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%B0%D0%BB.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 6,
+  "variant": "A",
+  "title": "Нийгэм судлал Хувилбар A",
+  "url": "https://eec.mn/wp-content/uploads/2022/08/2022-niigem-A-%D1%8D%D1%85-%D0%BC%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%B0%D0%BB.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 6,
+  "variant": "D",
+  "title": "Нийгэм судлал",
+  "url": "https://www.eec.mn/wp-content/uploads/2022/08/2022-niigem-D-%D0%AD%D1%85-%D0%9C%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%B0%D0%BB.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 7,
+  "variant": "—",
+  "title": "2022 он Элсэлтийн ерөнхий шалгалт “ТҮҮХ” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/2157",
+  "kind": "tasks",
+  "http": 404,
+  "snapshot": "https://web.archive.org/web/20260713035746/https://www.eec.mn/post/2157",
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 7,
+  "variant": "B",
+  "title": "Хувилбар В Монгол улсын түүх",
+  "url": "https://eec.mn/wp-content/uploads/2022/08/%D0%A2%D2%AF%D2%AF%D1%85.-B-2022.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 8,
+  "variant": "—",
+  "title": "2022 он Элсэлтийн ерөнхий шалгалт “ГАЗАР ЗҮЙ” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/2176",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 9,
+  "variant": "—",
+  "title": "2022 он Элсэлтийн ерөнхий шалгалт “ОРОС ХЭЛ” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/2172",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2022,
+  "subject": 9,
+  "variant": "A",
+  "title": "Хувилбар А Орос хэл",
+  "url": "https://eec.mn/wp-content/uploads/2022/08/%D0%9E%D1%80%D0%BE%D1%81-%D1%85%D1%8D%D0%BB-%D0%90.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 0,
+  "variant": "C",
+  "title": "Математик Хувилбар C",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D0%BA-C-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 0,
+  "variant": "A",
+  "title": "Математик Хувилбар А",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D0%BA-%D0%90-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 0,
+  "variant": "D",
+  "title": "Математик Хувилбар D",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D0%BA-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 10,
+  "variant": "—",
+  "title": "2023 оны элсэлтийн ерөнхий шалгалтын “МОНГОЛ ХЭЛ БИЧИГ”-ийн даалгаврууд",
+  "url": "https://www.eec.mn/post/4932",
+  "kind": "tasks",
+  "http": 404,
+  "snapshot": "https://web.archive.org/web/20260609092631/https://www.eec.mn/post/4932",
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 2,
+  "variant": "D",
+  "title": "Хувилбар D",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8-%D1%85%D1%8D%D0%BB-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 2,
+  "variant": "C",
+  "title": "Хувилбар C",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8-%D1%85%D1%8D%D0%BB-C-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 3,
+  "variant": "—",
+  "title": "2023 оны Элсэлтийн ерөнхий шалгалт “ФИЗИК” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/4740",
+  "kind": "tasks",
+  "http": 404,
+  "snapshot": "https://web.archive.org/web/20260710194445/https://www.eec.mn/post/4740",
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 3,
+  "variant": "D",
+  "title": "Физик Хувилбар D",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%A4%D0%B8%D0%B7%D0%B8%D0%BA-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 3,
+  "variant": "B",
+  "title": "Физик Хувилбар B",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%A4%D0%B8%D0%B7%D0%B8%D0%BA-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 4,
+  "variant": "A",
+  "title": "ХИМИ",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%A5%D0%B8%D0%BC%D0%B8-A-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 4,
+  "variant": "B",
+  "title": "ХИМИ",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%A5%D0%B8%D0%BC%D0%B8-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 4,
+  "variant": "D",
+  "title": "ХИМИ",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%A5%D0%B8%D0%BC%D0%B8-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 5,
+  "variant": "—",
+  "title": "2023 оны Элсэлтийн ерөнхий шалгалт “БИОЛОГИ” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/4734",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 5,
+  "variant": "A",
+  "title": "A хувилбар Биологи",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-A-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 5,
+  "variant": "D",
+  "title": "D хувилбар Биологи",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 5,
+  "variant": "C",
+  "title": "Биологи С хувилбар",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-C-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 7,
+  "variant": "—",
+  "title": "2023 оны Элсэлтийн ерөнхий шалгалт “ТҮҮХ” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/4758",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 8,
+  "variant": "B",
+  "title": "Хувилбар B Газар зүй",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%93%D0%B0%D0%B7%D0%B0%D1%80-%D0%B7%D2%AF%D0%B9-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 8,
+  "variant": "A",
+  "title": "Газар зүй Хувилбар A",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%93%D0%B0%D0%B7%D0%B0%D1%80-%D0%B7%D2%AF%D0%B9-A-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 9,
+  "variant": "—",
+  "title": "2023 оны Элсэлтийн ерөнхий шалгалт “ОРОС ХЭЛ” хичээлийн даалгаврууд",
+  "url": "https://www.eec.mn/post/4746",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 0,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт – 2024” “Математик” хичээлийн сэдэв, даалгавар",
+  "url": "https://www.eec.mn/post/5336",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 0,
+  "variant": "—",
+  "title": "МАТЕМАТИК 2024 - ЭЛСЭЛТИЙН ШАЛГАЛТЫН ХАРИУ",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D0%BA-%D1%82%D2%AF%D0%BB%D1%85%D2%AF%D2%AF%D1%80.pdf",
+  "kind": "key",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 0,
+  "variant": "B",
+  "title": "Даалгаварт хэрэглэгдэх зарим",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D0%BA-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 0,
+  "variant": "D",
+  "title": "Даалгаварт хэрэглэгдэх зарим",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D0%BA-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 10,
+  "variant": "—",
+  "title": "Монгол хэл бичгийн шалгалт 2024",
+  "url": "https://www.eec.mn/post/4948",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 2,
+  "variant": "—",
+  "title": "\"АНГЛИ ХЭЛ\" ХИЧЭЭЛИЙН ЭЕШ-ЫН A,B,C,D ХУВИЛБАРЫН ЗӨВ ХАРИУ",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%90%D0%BD%D0%B3%D0%BB%D0%B8-%D1%85%D1%8D%D0%BB-%D1%82%D2%AF%D0%BB%D1%85%D2%AF%D2%AF%D1%80.pdf",
+  "kind": "key",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 3,
+  "variant": "D",
+  "title": "Хувилбар D Физик",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%A4%D0%B8%D0%B7%D0%B8%D0%BA-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 4,
+  "variant": "B",
+  "title": "Хувилбар B",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%A5%D0%B8%D0%BC%D0%B8-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 4,
+  "variant": "D",
+  "title": "Хувилбар D",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%A5%D0%B8%D0%BC%D0%B8-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 5,
+  "variant": "A",
+  "title": "Биологи Хувилбар A",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-%D0%90-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 5,
+  "variant": "C",
+  "title": "Биологи Хувилбар C",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-C-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 7,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт – 2024” “Түүх” хичээлийн сэдэв, даалгавар",
+  "url": "https://www.eec.mn/post/5350",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 7,
+  "variant": "D",
+  "title": "Монголын түүх Хувилбар D",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB%D1%8B%D0%BD-%D1%82%D2%AF%D2%AF%D1%85-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 8,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт – 2024” “Газар зүй” хичээлийн сэдэв, даалгавар",
+  "url": "https://www.eec.mn/post/5379",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 9,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт – 2024” “Орос хэл” хичээлийн сэдэв, даалгавар",
+  "url": "https://www.eec.mn/post/5371",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 9,
+  "variant": "A",
+  "title": "Хувилбар A",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%9E%D1%80%D0%BE%D1%81-%D1%85%D1%8D%D0%BB-%D0%90-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 9,
+  "variant": "B",
+  "title": "Хувилбар B",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%9E%D1%80%D0%BE%D1%81-%D1%85%D1%8D%D0%BB-%D0%92-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 0,
+  "variant": "A",
+  "title": "Математик Хувилбар A",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D0%BA-A-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 0,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт-2025” МАТЕМАТИК нээлттэй даалгавар /1-р хэсэг/",
+  "url": "https://www.eec.mn/post/6059",
+  "kind": "sample",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 0,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт-2025” МАТЕМАТИК нээлттэй даалгавар /10-р хэсэг/",
+  "url": "https://www.eec.mn/post/6194",
+  "kind": "sample",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 0,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт-2025” МАТЕМАТИК нээлттэй даалгавар /2-р хэсэг/",
+  "url": "https://www.eec.mn/post/6078",
+  "kind": "sample",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 0,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт-2025” МАТЕМАТИК нээлттэй даалгавар /9-р хэсэг/",
+  "url": "https://www.eec.mn/post/6180",
+  "kind": "sample",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 0,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт-2025” МАТЕМАТИК нээлттэй даалгавар /8-р хэсэг/",
+  "url": "https://www.eec.mn/post/6164",
+  "kind": "sample",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 0,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт-2025” МАТЕМАТИК нээлттэй даалгавар /6-р хэсэг/",
+  "url": "https://www.eec.mn/post/6128",
+  "kind": "sample",
+  "http": 404,
+  "snapshot": "https://web.archive.org/web/20260816131616/https://www.eec.mn/post/6128",
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 0,
+  "variant": "—",
+  "title": "“Элсэлтийн шалгалт-2025” МАТЕМАТИК нээлттэй даалгавар /7-р хэсэг/",
+  "url": "https://www.eec.mn/post/6146",
+  "kind": "sample",
+  "http": 404,
+  "snapshot": "https://web.archive.org/web/20260819151815/https://www.eec.mn/post/6146",
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 1,
+  "variant": "B",
+  "title": "Хувилбар В Монгол хэл",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB-%D1%85%D1%8D%D0%BB-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 1,
+  "variant": "A",
+  "title": "Хувилбар А Монгол хэл",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB-%D1%85%D1%8D%D0%BB-A-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "snapshot": "https://web.archive.org/web/20251127082909/https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB-%D1%85%D1%8D%D0%BB-A-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 2,
+  "variant": "A",
+  "title": "Хувилбар A Англи хэл",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%90%D0%BD%D0%B3%D0%BB%D0%B8-%D1%85%D1%8D%D0%BB-A-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 2,
+  "variant": "D",
+  "title": "Хувилбар D Англи хэл",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%90%D0%BD%D0%B3%D0%BB%D0%B8-%D1%85%D1%8D%D0%BB-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 3,
+  "variant": "D",
+  "title": "Физик D Хувилбар",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%A4%D0%B8%D0%B7%D0%B8%D0%BA-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 3,
+  "variant": "A",
+  "title": "Физик A хувилбар",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%A4%D0%B8%D0%B7%D0%B8%D0%BA-%D0%90-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 4,
+  "variant": "A",
+  "title": "Хувилбар A ХИМИ",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%A5%D0%B8%D0%BC%D0%B8-A-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 5,
+  "variant": "C",
+  "title": "БИОЛОГИ Хувилбар С",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-C-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 6,
+  "variant": "—",
+  "title": "2025 оны Элсэлтийн шалгалтын “НИЙГЭМ СУДЛАЛ”сэдэв даалгавар",
+  "url": "https://www.eec.mn/post/6284",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 6,
+  "variant": "D",
+  "title": "Нийгэм судлал Хувилбар D",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%9D%D0%B8%D0%B9%D0%B3%D1%8D%D0%BC-%D1%81%D1%83%D0%B4%D0%BB%D0%B0%D0%BB-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 6,
+  "variant": "C",
+  "title": "Нийгэм судлал Хувилбар C",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%9D%D0%B8%D0%B9%D0%B3%D1%8D%D0%BC-%D1%81%D1%83%D0%B4%D0%BB%D0%B0%D0%BB-C-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 7,
+  "variant": "D",
+  "title": "Хувилбар D Түүх",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%A2%D2%AF%D2%AF%D1%85-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 7,
+  "variant": "C",
+  "title": "Түүх Хувилбар C",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%A2%D2%AF%D2%AF%D1%85-C-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 9,
+  "variant": "—",
+  "title": "2025 оны Элсэлтийн шалгалтын “ОРОС ХЭЛ”сэдэв даалгавар",
+  "url": "https://www.eec.mn/post/6237",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 9,
+  "variant": "B",
+  "title": "Хувилбар B Орос хэл",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%9E%D1%80%D0%BE%D1%81-%D1%85%D1%8D%D0%BB-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 9,
+  "variant": "D",
+  "title": "Хувилбар D Орос хэл",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%9E%D1%80%D0%BE%D1%81-%D1%85%D1%8D%D0%BB-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "snapshot": "https://web.archive.org/web/20251127044635/https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%9E%D1%80%D0%BE%D1%81-%D1%85%D1%8D%D0%BB-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 9,
+  "variant": "C",
+  "title": "Хувилбар C Орос хэл",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%9E%D1%80%D0%BE%D1%81-%D1%85%D1%8D%D0%BB-C-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2016,
+  "subject": 6,
+  "variant": "A",
+  "title": "Нийгмийн ухааны хичээлийн даалгавар-2016",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2016/3/3-A.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 10,
+  "variant": "B",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/11/11-B.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 10,
+  "variant": "C",
+  "title": "Элсэлтийн ерөнхий шалгалт-2017 он",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/11/11-C.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2017,
+  "subject": 8,
+  "variant": "D",
+  "title": "Хувилбар D - ГазарзүйнЭлсэлтийн ерөнхий шалгалт-2017 онНЭГДҮГЭЭР ХЭСЭГСанамж:1. Асуулт даалгавар бүрийг анхааралтай, дуустал уншиж гүйцэтгэ.",
+  "url": "https://eyesh.eec.mn/uploads/files/sedev/2017/6/6-D.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 6,
+  "variant": "C",
+  "title": "Нийгэм судлал Хувилбар C",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%9D%D0%B8%D0%B9%D0%B3%D1%8D%D0%BC-%D1%81%D1%83%D0%B4%D0%BB%D0%B0%D0%BB-C-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2023,
+  "subject": 9,
+  "variant": "A",
+  "title": "Хувилбар А Орос хэл",
+  "url": "https://eec.mn/wp-content/uploads/2023/10/%D0%9E%D1%80%D0%BE%D1%81-%D1%85%D1%8D%D0%BB-A-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 0,
+  "variant": "C",
+  "title": "Даалгаварт хэрэглэгдэх зарим",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D0%BA-C-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 1,
+  "variant": "—",
+  "title": "МОНГОЛ ХЭЛ 2024 - ЭЛСЭЛТИЙН ШАЛГАЛТЫН ХАРИУ",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB-%D1%85%D1%8D%D0%BB-%D1%82%D2%AF%D0%BB%D1%85%D2%AF%D2%AF%D1%80.pdf",
+  "kind": "key",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 3,
+  "variant": "B",
+  "title": "Физик Хувилбар B",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%A4%D0%B8%D0%B7%D0%B8%D0%BA-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2024,
+  "subject": 7,
+  "variant": "C",
+  "title": "Хувилбар C Монголын түүх",
+  "url": "https://eec.mn/wp-content/uploads/2024/07/%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB%D1%8B%D0%BD-%D1%82%D2%AF%D2%AF%D1%85-%D0%A1-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 2,
+  "variant": "B",
+  "title": "Хувилбар B Англи хэл",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%90%D0%BD%D0%B3%D0%BB%D0%B8-%D1%85%D1%8D%D0%BB-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 5,
+  "variant": "D",
+  "title": "БИОЛОГИ Хувилбар D",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%91%D0%B8%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8-D-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "checked": "2026-12-23"
+ },
+ {
+  "year": 2025,
+  "subject": 7,
+  "variant": "B",
+  "title": "Түүх Хувилбар B",
+  "url": "https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%A2%D2%AF%D2%AF%D1%85-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "kind": "tasks",
+  "http": 404,
+  "snapshot": "https://web.archive.org/web/20251128035154/https://eec.mn/wp-content/uploads/2025/06/%D0%AD%D0%A8-2025-%D0%A2%D2%AF%D2%AF%D1%85-B-%D1%85%D1%83%D0%B2%D0%B8%D0%BB%D0%B1%D0%B0%D1%80.pdf",
+  "checked": "2026-12-23"
+ }
+]
