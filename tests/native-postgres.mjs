@@ -222,6 +222,22 @@ try{
   assert.equal(finished.history[0].score,1);
   assert.equal(finished.rating,1000);
   console.log('PASS casual — cancellation, duplicate answer race, reconnect, timeout, draw');
+  // Use independent sessions, including two simultaneous requests from the same owner.
+  const exam=(client,op,payload={})=>single(client,'select public.ew_eash(auth.uid(),$1,$2) result',[op,payload]);
+  const paper=(await exam(a,'home')).papers.find(x=>x.subject===0).id;
+  const joinRoom=client=>exam(client,'start',{paper,mode:'quick'});
+  const [waiting,startedExam]=await collide(a,b,()=>joinRoom(a),()=>joinRoom(b));
+  assert.equal(waiting.room,startedExam.room);
+  const finishExam=client=>exam(client,'finish',{id:waiting.id,answers:{1:'5'}});
+  const hidden=await collide(a,secondA,()=>finishExam(a),()=>finishExam(secondA));
+  assert.ok(hidden.every(x=>x.waiting&&!x.result));
+  const endExam=await exam(b,'surrender',{id:startedExam.id});
+  assert.equal(endExam.result.margin,-1);
+  assert.equal((await finishExam(a)).xp,10); // completion and first win
+  assert.equal((await finishExam(secondA)).xp,10);
+  assert.deepEqual((await exam(a,'home')).awards,['winner']);
+  assert.equal((await exam(a,'home')).history.length,1);
+  console.log('PASS EASH matchmaking, concurrent finish and single reward');
   console.log('Observed lock waits:',overlaps);
 }finally{
   await Promise.allSettled(clients.map(c=>c.end()));

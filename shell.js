@@ -30,6 +30,7 @@ export function routeTitle(route,state,t){
  if(route==='leaderboard')return state.settings.language==='mn'?'Тэмцээн':'Competition';
  if(route==='speaking')return t('p.speaking');
  if(route==='profile')return state.settings.language==='mn'?'Профайл':'Profile';
+ if(route==='eash')return state.settings.language==='mn'?'ЭЕШ бэлтгэл':'Exam prep';
  if(route==='languages')return state.settings.language==='mn'?'Сурах хэл':'Courses';
  const own={dashboard:u(state,'home'),library:u(state,'vocabulary'),statistics:u(state,'progress'),tools:u(state,'more'),practice:u(state,'practice'),review:u(state,'review'),account:u(state,'account')};
  if(own[route])return own[route];

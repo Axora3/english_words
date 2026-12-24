@@ -1,3 +1,4 @@
+import {approvedFiles} from './tools/eash-assets.mjs';
 // Production build: a clean static site in dist/ (deploy target for Vercel or any static host).
 // Generates config.js from environment variables, vendors the pinned Supabase client and renders the
 // service worker with a content-hashed cache version.
@@ -44,3 +45,4 @@ for(const file of ['app.js','app.css','index.html','vendor/supabase.js']){
  await writeFile('dist/'+file+'.br',brotliCompressSync(await readFile('dist/'+file)));
 }
 console.log(`Built dist/ (${precache.length} precached files, cache ${version}, cloud sync ${cloud.url?'configured for '+cloud.url:'not configured'}).`);
+for(const file of await approvedFiles()){await mkdir(dirname('dist/'+file),{recursive:true});await copyFile(file,'dist/'+file);}

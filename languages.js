@@ -26,5 +26,5 @@ export function languagesView(state) {
     ${button(mn?'Үргэлжлүүлэн сурах':'Continue learning',{href:'#dashboard',iconEnd:'arrow-right'})}`:''}</div>
   </li>`;
  }).join('');
- return pageHeader({title:languagesTitle(state),sub:mn?'Сургалтын хэл болон ахицаа хараарай.':'See available courses and your progress.'})+`<ul class="language-grid">${cards}</ul>`;
+ return pageHeader({title:languagesTitle(state),sub:mn?'Сургалтын хэл болон ахицаа хараарай.':'See available courses and your progress.'})+`<ul class="language-grid">${cards}</ul><a class="eash-link" href="#eash"><span>✎</span><div><strong>${mn?"ЭЕШ бэлтгэл · Beta":"Exam prep · Beta"}</strong><br>${mn?"2015 оноос хойших шалгалтын архив · Бүртгэлтэй хэрэглэгчдэд үнэгүй":"Exam archive since 2015 · Free with your account"}</div>${icon("arrow-right")}</a>`;
 }

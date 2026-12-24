@@ -1,0 +1,154 @@
+[
+ {
+  "subject": 5,
+  "year": 2026,
+  "variant": "—",
+  "title": "2026 – Биологи",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqj6ff6v004762ve14fafzqo"
+ },
+ {
+  "subject": 0,
+  "year": 2025,
+  "variant": "А",
+  "title": "Математик - 2025 - А хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmq8v3z90000662vefejuj5oz"
+ },
+ {
+  "subject": 2,
+  "year": 2025,
+  "variant": "B",
+  "title": "2025 – Англи хэл- Хувилбар B",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqeu92j1002x62veh30ssup7"
+ },
+ {
+  "subject": 2,
+  "year": 2025,
+  "variant": "A",
+  "title": "2025 – Англи хэл- Хувилбар A",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqaajduq001u62verc0u1oj5"
+ },
+ {
+  "subject": 6,
+  "year": 2025,
+  "variant": "Б",
+  "title": "2025 оны Элсэлтийн шалгалтын “НИЙГЭМ СУДЛАЛ” сэдэв даалгавар – Б хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqg3sx38003862ve37u6hav0"
+ },
+ {
+  "subject": 6,
+  "year": 2025,
+  "variant": "А",
+  "title": "2025 оны Элсэлтийн шалгалтын “НИЙГЭМ СУДЛАЛ” сэдэв даалгавар – А хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmq8vr8ny000d62vecd3h76kg"
+ },
+ {
+  "subject": 7,
+  "year": 2025,
+  "variant": "A",
+  "title": "2025 – Түүх A хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqhfu0zs003b62vep44rgidm"
+ },
+ {
+  "subject": 9,
+  "year": 2025,
+  "variant": "А",
+  "title": "2025 – Орос хэлний элсэлтийн шалгалт - А хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqhsaobc003w62vet4dycsa2"
+ },
+ {
+  "subject": 9,
+  "year": 2025,
+  "variant": "Б",
+  "title": "2025 – Орос хэлний элсэлтийн шалгалт - Б хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqhukzxo003z62ve42wtncbr"
+ },
+ {
+  "subject": 2,
+  "year": 2024,
+  "variant": "B",
+  "title": "2024 – Англи хэл- Хувилбар B",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqg3eslv003662vevi17b8qj"
+ },
+ {
+  "subject": 2,
+  "year": 2024,
+  "variant": "А",
+  "title": "2024 – Англи хэл- Хувилбар А",
+  "url": "https://eec.mn/tasks",
+  "id": "cmq8y280z001p62vekgmwvddw"
+ },
+ {
+  "subject": 3,
+  "year": 2024,
+  "variant": "B",
+  "title": "2024 – Физик-B",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqevyq95002z62ve72up4kxd"
+ },
+ {
+  "subject": 3,
+  "year": 2024,
+  "variant": "A",
+  "title": "2024 – Физик-A",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqen658c002762vehr8nur41"
+ },
+ {
+  "subject": 6,
+  "year": 2024,
+  "variant": "А",
+  "title": "2024 оны Элсэлтийн шалгалтын “НИЙГЭМ СУДЛАЛ” сэдэв даалгавар – А хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmq93tzwx001r62vehxtazr0d"
+ },
+ {
+  "subject": 6,
+  "year": 2024,
+  "variant": "Б",
+  "title": "2024 оны Элсэлтийн шалгалтын “НИЙГЭМ СУДЛАЛ” сэдэв даалгавар – Б хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqfxw12p003462ve5yqifg14"
+ },
+ {
+  "subject": 7,
+  "year": 2024,
+  "variant": "A",
+  "title": "2024 – Түүх A хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmq8vr4vw000b62ve4vlgwf49"
+ },
+ {
+  "subject": 7,
+  "year": 2024,
+  "variant": "B",
+  "title": "2024 – Түүх B хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqeqen9c002t62veumk0odem"
+ },
+ {
+  "subject": 9,
+  "year": 2024,
+  "variant": "А",
+  "title": "2024 – Орос хэлний элсэлтийн шалгалт - А хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqhhpm08003s62vetyc58ns8"
+ },
+ {
+  "subject": 9,
+  "year": 2024,
+  "variant": "Б",
+  "title": "2024 – Орос хэлний элсэлтийн шалгалт - Б хувилбар",
+  "url": "https://eec.mn/tasks",
+  "id": "cmqhptp0t003u62vezg43rvev"
+ }
+]
